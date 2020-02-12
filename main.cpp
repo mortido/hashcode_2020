@@ -54,7 +54,10 @@ void read_input(Inputs &inputs, const string &filename) {
         cerr << "File " << filename << " not found" << endl;
         exit(1);
     }
+
+
     // TODO: read input from file.
+    fin >> inputs.N;
     // TODO: print statistics to cerr
     fin.close();
 }
@@ -93,12 +96,30 @@ bool read_solution(Solution &solution, const string &filename) {
 void solve(const Inputs &inputs, Solution &solution) {
     solution.reset();
 
+    /** EXAMPLE: FIND NEXT ELEMENT WITH MAX SCORE **/
+
+    double max_score = 0.0;
+    size_t max_score_element = -1;
+
 #ifdef PARALLEL
     const int num_threads = 6;
-#else
-    const int num_threads = 1;
-    const int MAX_CNT = 600;
+
+#   pragma omp parallel for num_threads(num_threads) default(none) shared(inputs, max_score, max_score_element) if(num_threads>1)
 #endif
+    forn(i, inputs.N) {
+        double score = i;
+        if (score > max_score) {
+#ifdef PARALLEL
+#           pragma omp critical(max_element_set)
+            if (score > max_score) {
+#endif
+                max_score = score;
+                max_score_element = i;
+#ifdef PARALLEL
+            }
+#endif
+        }
+    }
 
     // TODO: implement solving.
 
@@ -106,9 +127,7 @@ void solve(const Inputs &inputs, Solution &solution) {
 }
 
 string replace_ext(string s, const string &newExt) {
-
     string::size_type i = s.rfind('.', s.length());
-
     if (i != string::npos) {
         s.replace(i + 1, newExt.length(), newExt);
     }
@@ -125,26 +144,29 @@ int main(int argc, char *argv[]) {
     string ans_name = replace_ext(input_name, "out");
 
     Inputs inputs;
+    cerr << "INPUTS...";
     read_input(inputs, input_name);
-    cerr << "input ok" << endl;
+    cerr << " OK" << endl;
 
     Solution current;
     Solution best;
+    cerr << "LOADING PREV SOLUTION...";
     if (read_solution(best, ans_name)) {
-        cerr << "read solution with score " << best.score << endl;
+        cerr << " OK score:  " << best.score << endl;
     } else {
-        cerr << "no previous solution was found" << endl;
+        cerr << " FAILED - doesn't exist" << endl;
     }
 
-    const int max_repeats = 1;
+    cerr << endl << "SOLVING..." << endl;
+    const int max_repeats = 10;
     forn(i, max_repeats) {
         solve(inputs, current);
         if (current.score > best.score) {
-            cerr << input_name << " IMPROVED: got " << current.score << ", was " << best.score << endl;
+            cerr << "IMPROVED: " << input_name << " got " << current.score << ", was " << best.score << endl;
             best = current;
             save_solution(best, ans_name);
         } else {
-            cerr << input_name << " not improved: got " << current.score << ", was " << best.score << endl;
+            cerr << "failed to improve: " << input_name << " got " << current.score << ", was " << best.score << endl;
         }
     }
     return 0;
