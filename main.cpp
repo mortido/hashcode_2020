@@ -44,7 +44,7 @@ struct Inputs {
 
 
 void eval_solution(Solution &sol) {
-    sol.score = rand()*10000;
+    sol.score = static_cast<long long>(rand());
     // TODO: calc solution score here.
 }
 
