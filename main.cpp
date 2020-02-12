@@ -1,11 +1,4 @@
-#define PARALLEL
-
-#ifdef PARALLEL
-
 #include <omp.h>
-
-#endif
-
 #include <cstdio>
 #include <vector>
 #include <cmath>
@@ -23,10 +16,17 @@
 #include <cassert>
 #include <sstream>
 #include <memory.h>
+#include <chrono>
 
 using namespace std;
 
+const int NUM_THREADS = 6;
+
 #define forn(i, n) for (int i = 0; i < (int)(n); i++)
+typedef std::chrono::high_resolution_clock Time;
+//typedef std::chrono::milliseconds ms;
+//typedef std::chrono::seconds sec;
+typedef chrono::duration<float> sec;
 
 struct Solution {
     long long score = -1e10;
@@ -44,7 +44,7 @@ struct Inputs {
 
 
 void eval_solution(Solution &sol) {
-    sol.score = 0;
+    sol.score = rand()*10000;
     // TODO: calc solution score here.
 }
 
@@ -96,28 +96,19 @@ bool read_solution(Solution &solution, const string &filename) {
 void solve(const Inputs &inputs, Solution &solution) {
     solution.reset();
 
-    /** EXAMPLE: FIND NEXT ELEMENT WITH MAX SCORE **/
-
+    /** EXAMPLE: find next element with max score for greedy algorithm **/
     double max_score = 0.0;
     size_t max_score_element = -1;
 
-#ifdef PARALLEL
-    const int num_threads = 6;
-
-#   pragma omp parallel for num_threads(num_threads) default(none) shared(inputs, max_score, max_score_element) if(num_threads>1)
-#endif
+#   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
     forn(i, inputs.N) {
         double score = i;
         if (score > max_score) {
-#ifdef PARALLEL
 #           pragma omp critical(max_element_set)
             if (score > max_score) {
-#endif
                 max_score = score;
                 max_score_element = i;
-#ifdef PARALLEL
             }
-#endif
         }
     }
 
@@ -160,14 +151,19 @@ int main(int argc, char *argv[]) {
     cerr << endl << "SOLVING..." << endl;
     const int max_repeats = 10;
     forn(i, max_repeats) {
+        auto t0 = Time::now();
         solve(inputs, current);
+        auto t1 = Time::now();
         if (current.score > best.score) {
-            cerr << "IMPROVED: " << input_name << " got " << current.score << ", was " << best.score << endl;
+            cerr << "IMPROVED ";
             best = current;
             save_solution(best, ans_name);
         } else {
-            cerr << "failed to improve: " << input_name << " got " << current.score << ", was " << best.score << endl;
+            cerr << "    -    ";
         }
+        cerr << input_name << " score: [" << best.score << " => " << current.score << "] ";
+        auto time_sec = chrono::duration_cast<sec>(t1 - t0).count();
+        cerr << " solve time: " << time_sec << "[sec] " << std::endl;
     }
     return 0;
 }
