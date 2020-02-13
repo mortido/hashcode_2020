@@ -4,6 +4,7 @@
 #include <cmath>
 #include <set>
 #include <map>
+#include <memory>
 #include <algorithm>
 #include <atomic>
 #include <unordered_set>
@@ -26,18 +27,139 @@ const int NUM_THREADS = 6;
 
 /******************** DATA TYPES ********************/
 
-struct Solution {
-    long long score = -1e10;
+struct Command {
+    size_t drone_id;
 
-    void reset() {
-        score = -1e10;
-        // TODO: reset solution if its critical for solve logic.
+    virtual void serialize(std::ostream& out) = 0;
+};
+
+class parse_error : public std::exception {
+public:
+    parse_error(const char *msg) : msg_(msg) {}
+    parse_error(const std::string& msg) : msg_(msg) {}
+
+    const char* what() const throw() {
+        return msg_.c_str();
+    }
+
+protected:
+    std::string msg_;
+};
+
+struct Load : Command {
+    static const char C = 'L';
+
+    size_t product_id;
+    size_t warehouse_id;
+    int quantity;
+
+    void serialize(std::ostream &out) {
+      out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
     }
 };
 
+struct Unload : Load {
+    static const char C = 'U';
+    void serialize(std::ostream &out) {
+      out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+    }
+};
+
+struct Deliver : Command {
+    size_t order_id;
+    size_t product_id;
+    int quantity;
+
+    static const char C = 'D';
+    void serialize(std::ostream &out) {
+      out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
+    }
+};
+
+struct Wait : Command {
+    int time;
+
+    static const char C = 'W';
+    void serialize(std::ostream &out) {
+      out << drone_id << ' ' << time << endl;
+    }
+};
+
+Command* deserialize(std::istream& in) {
+    char c;
+    int drone_id;
+
+    cin >> drone_id;
+    cin >> c;
+
+    switch(c) {
+	case Load::C: {
+	    auto result = new Load();
+	    cin >> result->warehouse_id;
+	    cin >> result->product_id;
+	    cin >> result->quantity;
+	    return result;
+	}
+
+	case Unload::C: {
+	    auto result = new Unload();
+	    cin >> result->warehouse_id;
+	    cin >> result->product_id;
+	    cin >> result->quantity;
+	    return result;
+	}
+    }
+
+    throw parse_error("cannot parse command");
+    return nullptr;
+}
+
+struct Solution {
+    long long score = -1e10;
+
+    std::vector<shared_ptr<Command>> commands;
+
+    void reset() {
+        score = -1e10;
+	commands.clear();
+    }
+};
+
+struct Stock {
+    size_t id;
+    int weight;
+};
+
+typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
+
+struct Warehouse {
+    int y, x;
+    Pack availability;
+};
+
+struct Drone {
+    int y, x;
+    Pack inventory;
+
+    bool empty() {
+        return inventory.empty();
+    }
+};
+
+struct Order {
+    int y, x;
+    Pack items;
+};
+
 struct Inputs {
-    size_t N = 0;
-    // TODO: inputs
+    std::vector<int> world;
+    std::vector<Drone> drones;
+    int turns;
+    int max_payload;
+
+    Stock stock;
+
+    std::vector<Warehouse> warehouses;
 };
 
 /******************** EVAL/SOLVE ********************/
@@ -55,7 +177,7 @@ void solve(const Inputs &inputs, Solution &solution) {
     size_t max_score_element = -1;
 
 #   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
-    forn(i, inputs.N) {
+    forn(i, 0) {
         double score = i;
         if (score > max_score) {
 #           pragma omp critical(max_element_set)
@@ -81,9 +203,11 @@ void read_input(Inputs &inputs, const string &filename) {
         exit(1);
     }
 
-
     // TODO: read input from file.
-    fin >> inputs.N;
+    int w, h /* Size of world */;
+    int nd, t, wm /* Number of drones, number of turns, max payload */;
+    fin >> w >> h >> nd >> t >> wm;
+
     // TODO: print statistics to cerr
     fin.close();
 }
