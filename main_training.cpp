@@ -29,6 +29,8 @@ const int NUM_THREADS = 6;
 struct Solution {
     long long score = -1e10;
 
+    std::vector<int> indices;
+
     void reset() {
         score = -1e10;
         // TODO: reset solution if its critical for solve logic.
@@ -98,8 +100,13 @@ void read_input(Inputs &inputs, const string &filename) {
 void save_solution(const Solution &sol, const string &filename) {
     ofstream fout(filename);
 
-    // TODO: output solution to fout.
-    //    fout << sol << endl;
+    fout << sol.indices.size() << endl;
+    forn (i, sol.indices.size()) {
+      if (i > 0) {
+	fout << " ";
+      }
+      fout << sol.indices[i];
+    }
     fout.close();
 }
 
@@ -109,17 +116,12 @@ bool read_solution(Solution &solution, const string &filename) {
         return false;
     }
 
-    string buf;
-    while (getline(fin, buf)) {
-        istringstream iss(buf);
-        // TODO: read solution from fin.
-//        int f1, f2;
-//        iss >> f1;
-//        if (iss >> f2) {
-//            sol.order.push_back(Slide{f1, f2, getTags({f1, f2})});
-//        } else {
-//            sol.order.push_back(Slide{f1, -1, photos[f1].tags});
-//        }
+    int N;
+
+    fin >> N;
+    solution.indices.resize(N);
+    forn (i, N) {
+      fin >> solution.indices[i];
     }
 
     eval_solution(solution);
@@ -173,7 +175,7 @@ int main(int argc, char *argv[]) {
         if (current.score > best.score) {
             cerr << "IMPROVED ";
             best = current;
-            save_solution(best, ans_name);
+            save_solution(best, ans_name);;
         } else {
             cerr << "    -    ";
         }
