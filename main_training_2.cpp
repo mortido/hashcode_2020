@@ -319,7 +319,7 @@ struct Solution {
     std::vector<shared_ptr<Command>> commands;
 
     void reset() {
-        score = -1e10;
+        score = 0;
         commands.clear();
     }
 };
@@ -380,20 +380,46 @@ void solve_mort(Inputs world, Solution &solution) {
             break;
         }
 
-        shared_ptr<Command> c = nullptr;
+//        shared_ptr<Command> c = nullptr;
         for (auto &order:world.orders) {
             for (auto it = order.items.begin(); it != order.items.end(); ++it) {
 
-                Load l;
+                long long min_score = 9999999999;
+                int closest_wh_id = -1;
+                int items_count = -1;
+#               pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(min_score, closest_wh_id, items_count, it, earliest_drone, world) if(NUM_THREADS>1)
+                forn(wh_id, world.warehouses.size()) {
+                    auto item = world.warehouses[wh_id].availability.find(it->first);
+                    if (item != world.warehouses[wh_id].availability.end()) {
+                        long long score = distance(world.warehouses[wh_id].x, world.warehouses[wh_id].y,
+                                                   earliest_drone->x, earliest_drone->y);
+                        if (score < min_score) {
+#                           pragma omp critical(find_closest_order)
+                            if (score < min_score) {
+                                min_score = score;
+                                closest_wh_id = wh_id;
+                                items_count = item->second;
+                            }
+                        }
+                    }
+                }
 
+                Load l;
+                l.warehouse_id = closest_wh_id;
+                l.drone_id = earliest_drone->id;
+                l.quantity = min(items_count, it->second);
+                l.product_id = it->first;
 
                 Deliver d;
                 d.product_id = it->first;
                 d.drone_id = earliest_drone->id;
-                d.quantity = 0;
+                d.quantity = min(items_count, it->second);
                 d.order_id = order.id;
 
+                solution.score += l.execute(world);
                 solution.score += d.execute(world);
+                solution.commands.push_back(make_shared<Load>(l));
+                solution.commands.push_back(make_shared<Deliver>(d));
                 break;
             }
             break;
@@ -437,11 +463,11 @@ void solve_mort(Inputs world, Solution &solution) {
 //            c = make_shared<Load>();
 //        }
 
-        c = make_shared<Wait>();
-        dynamic_cast<Wait *>(c.get())->time = 1;
-
-        solution.score += c->execute(world);
-        solution.commands.push_back(c);
+//        c = make_shared<Wait>();
+//        dynamic_cast<Wait *>(c.get())->time = 1;
+//
+//        solution.score += c->execute(world);
+//        solution.commands.push_back(c);
     }
 }
 
@@ -654,7 +680,7 @@ int main(int argc, char *argv[]) {
     }
 
     cerr << endl << "SOLVING..." << endl;
-    /*const int max_repeats = 10;
+    const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
         solve_mort(inputs, current);
@@ -670,6 +696,6 @@ int main(int argc, char *argv[]) {
         cerr << input_name << " score: [" << old_score << " => " << current.score << "] ";
         auto time_sec = chrono::duration_cast<sec>(t1 - t0).count();
         cerr << " solve time: " << time_sec << "[sec] " << std::endl;
-    }*/
+    }
     return 0;
 }
