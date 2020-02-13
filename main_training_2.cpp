@@ -132,6 +132,17 @@ struct Load : Command {
         drone.elapsed += drone.move(warehouse.x, warehouse.y);
         drone.elapsed += 1;
 
+        int leftover = warehouse.availability[product_id];
+        leftover -= quantity;
+
+        assert(("leftover is non-negative", leftover >= 0));
+
+        if (leftover == 0) {
+            warehouse.availability.erase(product_id);
+        }
+
+        drone.inventory[product_id] += quantity;
+
         return drone.elapsed;
     }
 };
@@ -159,6 +170,17 @@ struct Unload : Load {
 
         drone.elapsed += drone.move(warehouse.x, warehouse.y);
         drone.elapsed += 1;
+
+        int leftover = drone.inventory[product_id];
+        leftover -= quantity;
+
+        assert(("leftover is non-negative", leftover >= 0));
+
+        if (leftover == 0) {
+            drone.inventory.erase(product_id);
+        }
+
+        warehouse.availability[product_id] += quantity;
 
         return drone.elapsed;
     }
