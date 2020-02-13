@@ -25,6 +25,10 @@ const int NUM_THREADS = 6;
 
 #define forn(i, n) for (int i = 0; i < (int)(n); i++)
 
+int distance(int x1, int y1, int x2, int y2) {
+    return (int) ceil((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+}
+
 /******************** DATA TYPES ********************/
 
 struct Drone;
@@ -63,11 +67,15 @@ struct Drone {
     }
 
     int evaluate(int x, int y) const {
-        return 0;
+        return distance(this->x, x, this->y, y);
     }
 
     int move(int x, int y) {
-        return 0;
+        int d = distance(this->x, x, this->y, y);
+        elapsed += d;
+        this->x = x;
+        this->y = y;
+        return d;
     }
 };
 
@@ -100,10 +108,6 @@ protected:
     std::string msg_;
 };
 
-int distance(int x1, int y1, int x2, int y2) {
-    return (int) ceil((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
-}
-
 struct Load : Command {
     static const char C = 'L';
 
@@ -135,7 +139,7 @@ struct Load : Command {
         int leftover = warehouse.availability[product_id];
         leftover -= quantity;
 
-        assert(("leftover is non-negative", leftover >= 0));
+        assert(((void) "leftover is non-negative", leftover >= 0));
 
         if (leftover == 0) {
             warehouse.availability.erase(product_id);
@@ -174,7 +178,7 @@ struct Unload : Load {
         int leftover = drone.inventory[product_id];
         leftover -= quantity;
 
-        assert(("leftover is non-negative", leftover >= 0));
+        assert(((void) "leftover is non-negative", leftover >= 0));
 
         if (leftover == 0) {
             drone.inventory.erase(product_id);
@@ -199,14 +203,31 @@ struct Deliver : Command {
 
     int evaluate(Inputs world) {
         const auto drone = world.drones[drone_id];
-        const auto product = world.stock[product_id];
+        const auto order = world.orders[order_id];
 
-        return 1;
+        return
+                drone.elapsed +
+                drone.evaluate(order.x, order.y) +
+                1;
     }
 
     int execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
-        return 1;
+        const auto order = world.orders[order_id];
+
+        drone.elapsed += drone.move(order.x, order.y);
+        drone.elapsed += 1;
+
+        int leftover = drone.inventory[product_id];
+        leftover -= quantity;
+
+        assert(((void) "leftover is non-negative", leftover >= 0));
+
+        if (leftover == 0) {
+            drone.inventory.erase(product_id);
+        }
+
+        return drone.elapsed;
     }
 };
 
@@ -235,37 +256,37 @@ Command *deserialize(std::istream &in) {
     char c;
     int drone_id;
 
-    cin >> drone_id;
-    cin >> c;
+    in >> drone_id;
+    in >> c;
 
     switch (c) {
         case Load::C: {
             auto result = new Load();
-            cin >> result->warehouse_id;
-            cin >> result->product_id;
-            cin >> result->quantity;
+            in >> result->warehouse_id;
+            in >> result->product_id;
+            in >> result->quantity;
             return result;
         }
 
         case Unload::C: {
             auto result = new Unload();
-            cin >> result->warehouse_id;
-            cin >> result->product_id;
-            cin >> result->quantity;
+            in >> result->warehouse_id;
+            in >> result->product_id;
+            in >> result->quantity;
             return result;
         }
 
         case Deliver::C: {
             auto result = new Deliver();
-            cin >> result->order_id;
-            cin >> result->product_id;
-            cin >> result->quantity;
+            in >> result->order_id;
+            in >> result->product_id;
+            in >> result->quantity;
             return result;
         }
 
         case Wait::C: {
             auto result = new Wait();
-            cin >> result->time;
+            in >> result->time;
             return result;
         }
     }
