@@ -318,42 +318,41 @@ void eval_solution(Solution &sol) {
     // TODO: calc solution score here.
 }
 
-void solve_mort(Inputs world_state, Solution &solution) {
+void solve_mort(Inputs world, Solution &solution) {
     solution.reset();
 
     while (true) {
         size_t earliest_drone = 0;
-        int time = world_state.turns * 2;
-        forn(drone_i, world_state.drones.size()) {
-            if (world_state.drones[drone_i].elapsed < time) {
-                time = world_state.drones[drone_i].elapsed;
+        int time = world.turns * 2;
+        forn(drone_i, world.drones.size()) {
+            if (world.drones[drone_i].elapsed < time) {
+                time = world.drones[drone_i].elapsed;
                 earliest_drone = drone_i;
             }
         }
-        if (time >= world_state.turns) {
+        if (time >= world.turns) {
             break;
         }
 
-        auto drone = world_state.drones[earliest_drone];
+        auto drone = world.drones[earliest_drone];
 
         shared_ptr<Command> c = nullptr;
 
-        // TODO: find next best command for drone
         if (!drone.empty()) {
-            // find closest order to full fill
+            // TODO: find best order to execute.
 
-            // if there is no one with exist items - СТРАДАТ
+
+            // TODO: if there is no one with exist items - СТРАДАТ - unload to closest warehouse.
+
         } else {
-            // if we over warehouse
+            // TODO: find best warehouse.
+            c = make_shared<Load>();
         }
 
         c = make_shared<Wait>();
         dynamic_cast<Wait*>(c.get())->time = 1;
 
-        solution.score += c->execute(world_state);
-//        if (c->C == 'D') {
-//
-//        }
+        solution.score += c->execute(world);
         solution.commands.push_back(c);
     }
 }
