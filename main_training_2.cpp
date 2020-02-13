@@ -311,8 +311,9 @@ void solve_mort(Inputs world_state, Solution &solution) {
         // find next best command for drone
         // execute
         // update drone.ellapsed?
-        solution.score += ceil(100.0 * ((double) (world_state.turns - drone.ellapsed) / world_state.turns));
-        solution.commands.push_back()
+        Drone drone;
+        solution.score += ceil(100.0 * ((double) (world_state.turns - drone.elapsed) / world_state.turns));
+        solution.commands.push_back(nullptr);
     }
 }
 
