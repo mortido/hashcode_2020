@@ -354,8 +354,8 @@ void eval_solution(const Inputs &input, Solution &sol) {
 
   for (const auto& command : sol.commands) {
     int ticks_elapsed = command->evaluate(world) - world.drones[command->drone_id].elapsed;
-    command->serialize(cout);
-    cout << ticks_elapsed << endl;
+   // command->serialize(cout);
+    //cout << ticks_elapsed << endl;
     drone_ticks[command->drone_id] += ticks_elapsed;
 
     command->execute(world);
@@ -370,13 +370,13 @@ void eval_solution(const Inputs &input, Solution &sol) {
       if (order_sum == 0 && fulfilled.count(i) == 0) {
         // Fulfilled
         int ful_tick = drone_ticks[command->drone_id] - 1;
-        cerr << "done " << i << " at " << ful_tick << endl;
+        //cerr << "done " << i << " at " << ful_tick << endl;
         fulfilled.insert(i);
         score += ceil((input.turns - ful_tick) / static_cast<float>(input.turns) * 100);
       }
     }
   }
-  cerr << "S"<<score << endl;
+  //cerr << "S"<<score << endl;
   sol.score = score;
 }
 
