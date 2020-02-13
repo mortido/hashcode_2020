@@ -395,8 +395,39 @@ void read_input(Inputs &inputs, const string &filename) {
 
     // TODO: read input from file.
     int w, h /* Size of world */;
-    int nd, t, wm /* Number of drones, number of turns, max payload */;
-    fin >> w >> h >> nd >> t >> wm;
+    int nd, wm /* Number of drones, number of turns, max payload */;
+    fin >> w >> h >> nd >> inputs.turns >> wm;
+
+    int np; /* Number of product types */
+    fin >> np;
+    inputs.stock.resize(np);
+    forn(i, np) {
+        fin >> inputs.stock[i];
+    }
+
+    int nw; /* Number of warehouses */
+    fin >> nw;
+    inputs.warehouses.resize(nw);
+    forn(i, nw) {
+        fin >> inputs.warehouses[i].x;
+        fin >> inputs.warehouses[i].y;
+    }
+
+    int no; /* Number of orders */
+    fin >> no;
+    inputs.orders.resize(no);
+    forn(i, no) {
+        fin >> inputs.orders[i].x;
+        fin >> inputs.orders[i].y;
+
+        int ni; /* Number of items in order i */
+        fin >> ni;
+        forn(j, ni) {
+            int t;
+            fin >> t;
+            inputs.orders[i].items[t] += 1;
+        }
+    }
 
     // TODO: print statistics to cerr
     fin.close();
