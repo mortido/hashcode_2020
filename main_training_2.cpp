@@ -397,8 +397,7 @@ void solve_mort(Inputs world, Solution &solution) {
                 forn(wh_id, world.warehouses.size()) {
                     auto item = world.warehouses[wh_id].availability.find(it->first);
                     if (item != world.warehouses[wh_id].availability.end()) {
-                        long long score = distance(world.warehouses[wh_id].x, world.warehouses[wh_id].y,
-                                                   earliest_drone->x, earliest_drone->y);
+                        long long score = earliest_drone->position.distance(world.warehouses[wh_id].position);
                         if (score < min_score) {
 #                           pragma omp critical(find_closest_order)
                             if (score < min_score) {
