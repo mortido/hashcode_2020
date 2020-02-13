@@ -286,6 +286,7 @@ shared_ptr<Command> deserialize(std::istream &in) {
     switch (c) {
         case Load::C: {
             auto result = make_shared<Load>();
+	    result->drone_id = drone_id;
             in >> result->warehouse_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -294,6 +295,7 @@ shared_ptr<Command> deserialize(std::istream &in) {
 
         case Unload::C: {
             auto result = make_shared<Unload>();
+	    result->drone_id = drone_id;
             in >> result->warehouse_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -302,6 +304,7 @@ shared_ptr<Command> deserialize(std::istream &in) {
 
         case Deliver::C: {
             auto result = make_shared<Deliver>();
+	    result->drone_id = drone_id;
             in >> result->order_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -310,6 +313,7 @@ shared_ptr<Command> deserialize(std::istream &in) {
 
         case Wait::C: {
             auto result = make_shared<Wait>();
+	    result->drone_id = drone_id;
             in >> result->time;
             return result;
         }
