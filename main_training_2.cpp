@@ -37,12 +37,18 @@ struct Order;
 
 struct Inputs {
     std::vector<Drone> drones;
-    int turns;
-    int max_payload;
+    int turns {};
+    int max_payload {};
 
     std::vector<int> stock;  // map[product_id] => weight
     std::vector<Warehouse> warehouses;
     std::vector<Order> orders;
+
+    void update_turns() {
+      int next_turns = turns;
+      for (const auto& drone : drones) {
+      }
+    }
 };
 
 typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
@@ -213,10 +219,14 @@ struct Deliver : Command {
 
     long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
-        const auto order = world.orders[order_id];
+        auto &order = world.orders[order_id];
 
         drone.elapsed += drone.move(order.x, order.y);
         drone.elapsed += 1;
+
+        assert(((void) "order does not require this type ", order.items.count(product_id) > 0));
+        order.items[product_id] -= quantity;
+        assert(((void) "too much given to order", order.items[product_id] >= 0));
 
         int leftover = drone.inventory[product_id];
         leftover -= quantity;
@@ -313,9 +323,34 @@ struct Solution {
 
 /******************** EVAL/SOLVE ********************/
 
-void eval_solution(Solution &sol) {
-    sol.score = static_cast<long long>(rand());
-    // TODO: calc solution score here.
+void eval_solution(const Inputs& input, Solution &sol) {
+  auto world = input;
+  long long score = 0;
+
+  unordered_map<int, int> drone_ticks {};
+  for (size_t i = 0; i < input.drones.size(); i++) {
+    drone_ticks.insert(make_pair<int, int>(i, 0));
+  }
+
+  for (const auto& command : sol.commands) {
+    int ticks_elapsed = command->evaluate(world);
+    drone_ticks[command->drone_id] += ticks_elapsed;
+
+    command->execute(world);
+    for (const auto& order : world.orders) {
+      size_t order_sum = 0;
+
+      for (const auto& pair : order.items) {
+        order_sum += pair.second;
+      }
+
+      if (order_sum == 0) {
+        // Fulfilled
+        score += ceil((input.turns - drone_ticks[command->drone_id]) / input.turns * 100);
+      }
+    }
+  }
+  sol.score = score;
 }
 
 void solve_mort(Inputs world, Solution &solution) {
@@ -380,7 +415,7 @@ void solve(const Inputs &inputs, Solution &solution) {
     // TODO: implement solving.
     // TODO: implement optimization after solving?
 
-    eval_solution(solution);
+    eval_solution(inputs, solution);
 }
 
 /******************** IO ********************/
@@ -456,7 +491,6 @@ bool read_solution(Solution &solution, const string &filename) {
         solution.commands.push_back(cmd);
     }
 
-    eval_solution(solution);
     return true;
 }
 
@@ -496,8 +530,11 @@ int main(int argc, char *argv[]) {
         cerr << " FAILED - doesn't exist" << endl;
     }
 
+    eval_solution(inputs, best);
+    cerr << "SCORE:" << best.score << endl;
+
     cerr << endl << "SOLVING..." << endl;
-    const int max_repeats = 10;
+    /*const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
         solve_mort(inputs, current);
@@ -513,6 +550,6 @@ int main(int argc, char *argv[]) {
         cerr << input_name << " score: [" << old_score << " => " << current.score << "] ";
         auto time_sec = chrono::duration_cast<sec>(t1 - t0).count();
         cerr << " solve time: " << time_sec << "[sec] " << std::endl;
-    }
+    }*/
     return 0;
 }
