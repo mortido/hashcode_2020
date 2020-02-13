@@ -40,7 +40,7 @@ struct Solution {
 struct Inputs {
     int M;
     size_t N = 0;
-    // TODO: inputs
+
     std::vector<int> slices;
 };
 
@@ -85,7 +85,6 @@ void read_input(Inputs &inputs, const string &filename) {
         exit(1);
     }
 
-    // TODO: read input from file.
     fin >> inputs.M >> inputs.N;
     inputs.slices.resize(inputs.N);
 
@@ -93,7 +92,6 @@ void read_input(Inputs &inputs, const string &filename) {
       fin >> inputs.slices[i];
     }
 
-    // TODO: print statistics to cerr
     fin.close();
 }
 
