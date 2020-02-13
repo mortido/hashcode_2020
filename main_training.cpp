@@ -45,7 +45,7 @@ struct Inputs {
 
 /******************** EVAL/SOLVE ********************/
 
-void eval_solution(const Inputs& inputs, Solution &sol) {
+void eval_solution(const Inputs &inputs, Solution &sol) {
 
     sol.score = 0;
     for (int index:sol.indices) {
@@ -55,6 +55,30 @@ void eval_solution(const Inputs& inputs, Solution &sol) {
     if (sol.score > inputs.M) {
         sol.score = 0;
     }
+}
+
+#include <random>
+#include <algorithm>
+#include <iterator>
+#include <iostream>
+
+void solve_2(const Inputs &inputs, Solution &solution) {
+//    solution.reset();
+//    std::random_device rd;
+//    std::mt19937 g(rd());
+    auto s = inputs.slices;
+//
+//    std::shuffle(s.begin(), s.end(), g);
+
+    long sum = 0;
+    forn(i, inputs.N) {
+        if ((sum + s[i]) <= inputs.M) {
+            sum += s[i];
+            solution.indices.push_back(i);
+        }
+    }
+
+    solution.score = sum;
 }
 
 void solve(const Inputs &inputs, Solution &solution) {
@@ -174,7 +198,7 @@ int main(int argc, char *argv[]) {
     const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve(inputs, current);
+        solve_2(inputs, current);
         auto t1 = Time::now();
         if (current.score > best.score) {
             cerr << "IMPROVED ";
