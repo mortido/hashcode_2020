@@ -79,17 +79,20 @@ struct Order {
 struct Command {
     size_t drone_id;
 
-    virtual void serialize(std::ostream& out) = 0;
+    virtual void serialize(std::ostream &out) = 0;
+
     virtual int evaluate(Inputs world) = 0;
-    virtual int execute(Inputs& world) = 0;
+
+    virtual int execute(Inputs &world) = 0;
 };
 
 class parse_error : public std::exception {
 public:
     parse_error(const char *msg) : msg_(msg) {}
-    parse_error(const std::string& msg) : msg_(msg) {}
 
-    const char* what() const throw() {
+    parse_error(const std::string &msg) : msg_(msg) {}
+
+    const char *what() const throw() {
         return msg_.c_str();
     }
 
@@ -98,7 +101,7 @@ protected:
 };
 
 int distance(int x1, int y1, int x2, int y2) {
-    return (int) ceil ((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+    return (int) ceil((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
 }
 
 struct Load : Command {
@@ -117,14 +120,14 @@ struct Load : Command {
         const auto warehouse = world.warehouses[warehouse_id];
 
         return
-            drone.elapsed +
-            drone.evaluate(warehouse.x, warehouse.y) +
-            1;
+                drone.elapsed +
+                drone.evaluate(warehouse.x, warehouse.y) +
+                1;
     }
 
-    int execute(Inputs& world) {
-        auto& drone = world.drones[drone_id];
-        auto& warehouse = world.warehouses[warehouse_id];
+    int execute(Inputs &world) {
+        auto &drone = world.drones[drone_id];
+        auto &warehouse = world.warehouses[warehouse_id];
 
         drone.elapsed += drone.move(warehouse.x, warehouse.y);
         drone.elapsed += 1;
@@ -135,6 +138,7 @@ struct Load : Command {
 
 struct Unload : Load {
     static const char C = 'U';
+
     void serialize(std::ostream &out) {
         out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
     }
@@ -144,14 +148,14 @@ struct Unload : Load {
         const auto warehouse = world.warehouses[warehouse_id];
 
         return
-            drone.elapsed +
-            drone.evaluate(warehouse.x, warehouse.y) +
-            1;
+                drone.elapsed +
+                drone.evaluate(warehouse.x, warehouse.y) +
+                1;
     }
 
-    int execute(Inputs& world) {
-        auto& drone = world.drones[drone_id];
-        auto& warehouse = world.warehouses[warehouse_id];
+    int execute(Inputs &world) {
+        auto &drone = world.drones[drone_id];
+        auto &warehouse = world.warehouses[warehouse_id];
 
         drone.elapsed += drone.move(warehouse.x, warehouse.y);
         drone.elapsed += 1;
@@ -166,6 +170,7 @@ struct Deliver : Command {
     int quantity;
 
     static const char C = 'D';
+
     void serialize(std::ostream &out) {
         out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
     }
@@ -177,8 +182,8 @@ struct Deliver : Command {
         return 1;
     }
 
-    int execute(Inputs& world) {
-        auto& drone = world.drones[drone_id];
+    int execute(Inputs &world) {
+        auto &drone = world.drones[drone_id];
         return 1;
     }
 };
@@ -187,6 +192,7 @@ struct Wait : Command {
     int time;
 
     static const char C = 'W';
+
     void serialize(std::ostream &out) {
         out << drone_id << ' ' << time << endl;
     }
@@ -196,21 +202,21 @@ struct Wait : Command {
         return time;
     }
 
-    int execute(Inputs& world) {
-        auto& drone = world.drones[drone_id];
+    int execute(Inputs &world) {
+        auto &drone = world.drones[drone_id];
         drone.elapsed += time;
         return time;
     }
 };
 
-Command* deserialize(std::istream& in) {
+Command *deserialize(std::istream &in) {
     char c;
     int drone_id;
 
     cin >> drone_id;
     cin >> c;
 
-    switch(c) {
+    switch (c) {
         case Load::C: {
             auto result = new Load();
             cin >> result->warehouse_id;
@@ -263,6 +269,31 @@ void eval_solution(Solution &sol) {
     sol.score = static_cast<long long>(rand());
     // TODO: calc solution score here.
 }
+
+void solve_mort(Inputs world_state, Solution &solution) {
+    solution.reset();
+
+    while (true) {
+        size_t earliest_drone = 0;
+        int time = world_state.turns * 2;
+        forn(drone_i, world_state.drones.size()) {
+            if (world_state.drones[drone_i].elapsed < time) {
+                time = world_state.drones[drone_i].elapsed;
+                earliest_drone = drone_i;
+            }
+        }
+        if (time >= world_state.turns) {
+            break;
+        }
+
+        // find next best command for drone
+        // execute
+        // update drone.ellapsed?
+        solution.score += ceil(100.0 * ((double) (world_state.turns - drone.ellapsed) / world_state.turns));
+        solution.commands.push_back()
+    }
+}
+
 
 void solve(const Inputs &inputs, Solution &solution) {
     solution.reset();
