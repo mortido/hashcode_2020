@@ -29,7 +29,7 @@ const int NUM_THREADS = 6;
 struct Solution {
     long long score = -1e10;
 
-    std::vector<int> indices;
+    std::vector<long> indices;
 
     void reset() {
         score = -1e10;
@@ -40,7 +40,7 @@ struct Solution {
 struct Inputs {
     int M;
     size_t N = 0;
-    std::vector<int> slices;
+    std::vector<long> slices;
 };
 
 /******************** EVAL/SOLVE ********************/
