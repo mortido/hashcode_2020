@@ -125,7 +125,7 @@ struct Load : Command {
     int quantity;
 
     void serialize(std::ostream &out) {
-        out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+        out << drone_id << ' ' << C << ' ' << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
     }
 
     int evaluate(Inputs world) {
@@ -164,7 +164,7 @@ struct Unload : Load {
     static const char C = 'U';
 
     void serialize(std::ostream &out) {
-        out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+        out << drone_id << ' ' << C << ' ' << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
     }
 
     int evaluate(Inputs world) {
@@ -207,7 +207,7 @@ struct Deliver : Command {
     static const char C = 'D';
 
     void serialize(std::ostream &out) {
-        out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
+        out << drone_id << ' ' << C << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
     }
 
     int evaluate(Inputs world) {
@@ -255,7 +255,7 @@ struct Wait : Command {
     static const char C = 'W';
 
     void serialize(std::ostream &out) {
-        out << drone_id << ' ' << time << endl;
+        out << drone_id << ' ' << C << ' ' << time << endl;
     }
 
     int evaluate(Inputs world) {
