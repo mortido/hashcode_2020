@@ -237,6 +237,10 @@ struct Deliver : Command {
         order.items[product_id] -= quantity;
         assert(((void) "too much given to order", order.items[product_id] >= 0));
 
+        if(!order.items[product_id]){
+            order.items.erase(product_id);
+        }
+
         int leftover = drone.inventory[product_id];
         leftover -= quantity;
 
@@ -247,8 +251,9 @@ struct Deliver : Command {
         }
 
         if (drone.elapsed < world.turns) {
-            // TODO: check that order fullfilled
-            return ceil(100.0 * ((double) (world.turns - drone.elapsed) / world.turns));
+            if(order.items.empty()) {
+                return ceil(100.0 * ((double) (world.turns - drone.elapsed) / world.turns));
+            }
         }
 
         return 0;
