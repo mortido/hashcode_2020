@@ -33,7 +33,7 @@ struct Solution {
 
     void reset() {
         score = -1e10;
-        // TODO: reset solution if its critical for solve logic.
+	indices.clear();
     }
 };
 
