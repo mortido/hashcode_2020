@@ -347,7 +347,8 @@ void solve_mort(Inputs world_state, Solution &solution) {
             // if we over warehouse
         }
 
-        c = make_shared<Wait>(1);
+        c = make_shared<Wait>();
+        dynamic_cast<Wait*>(c.get())->time = 1;
 
         solution.score += c->execute(world_state);
 //        if (c->C == 'D') {
