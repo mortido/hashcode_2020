@@ -91,7 +91,7 @@ struct Command {
 
     virtual int evaluate(Inputs world) = 0;
 
-    virtual int execute(Inputs &world) = 0;
+    virtual long long execute(Inputs &world) = 0;
 };
 
 class parse_error : public std::exception {
@@ -129,7 +129,7 @@ struct Load : Command {
                 1;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         auto &warehouse = world.warehouses[warehouse_id];
 
@@ -147,7 +147,7 @@ struct Load : Command {
 
         drone.inventory[product_id] += quantity;
 
-        return drone.elapsed;
+        return 0;
     }
 };
 
@@ -168,7 +168,7 @@ struct Unload : Load {
                 1;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         auto &warehouse = world.warehouses[warehouse_id];
 
@@ -186,7 +186,7 @@ struct Unload : Load {
 
         warehouse.availability[product_id] += quantity;
 
-        return drone.elapsed;
+        return 0;
     }
 };
 
@@ -211,7 +211,7 @@ struct Deliver : Command {
                 1;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         const auto order = world.orders[order_id];
 
@@ -227,7 +227,12 @@ struct Deliver : Command {
             drone.inventory.erase(product_id);
         }
 
-        return drone.elapsed;
+        if (drone.elapsed < world.turns) {
+            // TODO: check that order fullfilled
+            return ceil(100.0 * ((double) (world_state.turns - drone.elapsed) / world_state.turns));
+        }
+
+        return 0;
     }
 };
 
@@ -245,10 +250,10 @@ struct Wait : Command {
         return time;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         drone.elapsed += time;
-        return time;
+        return 0;
     }
 };
 
@@ -329,12 +334,26 @@ void solve_mort(Inputs world_state, Solution &solution) {
             break;
         }
 
-        // find next best command for drone
-        // execute
-        // update drone.ellapsed?
-        Drone drone;
-        solution.score += ceil(100.0 * ((double) (world_state.turns - drone.elapsed) / world_state.turns));
-        solution.commands.push_back(nullptr);
+        auto drone = world_state.drones[earliest_drone];
+
+        shared_ptr<Command> c = nullptr;
+
+        // TODO: find next best command for drone
+        if (!drone.empty()) {
+            // find closest order to full fill
+
+            // if there is no one with exist items - СТРАДАТ
+        } else {
+            // if we over warehouse
+        }
+
+        c = make_shared<Wait>(1);
+
+        solution.score += c->execute(world_state);
+//        if (c->C == 'D') {
+//
+//        }
+        solution.commands.push_back(c);
     }
 }
 
@@ -455,7 +474,7 @@ int main(int argc, char *argv[]) {
     const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve(inputs, current);
+        solve_mort(inputs, current);
         auto t1 = Time::now();
         long long old_score = best.score;
         if (current.score > best.score) {
