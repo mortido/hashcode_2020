@@ -364,9 +364,10 @@ void eval_solution(const Inputs &input, Solution &sol) {
 
       if (order_sum == 0 && fulfilled.count(i) == 0) {
         // Fulfilled
-        cerr << "done " << i << " at " << drone_ticks[command->drone_id] << endl;
+        int ful_tick = drone_ticks[command->drone_id] - 1;
+        cerr << "done " << i << " at " << ful_tick << endl;
         fulfilled.insert(i);
-        score += ceil((input.turns - drone_ticks[command->drone_id]) / static_cast<float>(input.turns) * 100);
+        score += ceil((input.turns - ful_tick) / static_cast<float>(input.turns) * 100);
       }
     }
   }
@@ -689,7 +690,7 @@ int main(int argc, char *argv[]) {
     }
 
     cerr << endl << "SOLVING..." << endl;
-    const int max_repeats = 10;
+    /*const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
         solve_mort(inputs, current);
@@ -705,6 +706,6 @@ int main(int argc, char *argv[]) {
         cerr << input_name << " score: [" << old_score << " => " << current.score << "] ";
         auto time_sec = chrono::duration_cast<sec>(t1 - t0).count();
         cerr << " solve time: " << time_sec << "[sec] " << std::endl;
-    }
+    }*/
     return 0;
 }
