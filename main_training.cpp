@@ -73,9 +73,9 @@ void solve_2(const Inputs &inputs, Solution &solution) {
 
     long sum = 0;
     forn(i, inputs.N) {
-        if ((sum + s[i]) <= inputs.M) {
-            sum += s[i];
-            solution.indices.push_back(i);
+        if ((sum + s[inputs.N - i - 1]) <= inputs.M) {
+            sum += s[inputs.N - i - 1];
+            solution.indices.push_back(inputs.N - i - 1);
         }
     }
 
@@ -204,6 +204,7 @@ int main(int argc, char *argv[]) {
         auto t0 = Time::now();
         seed = solve(inputs, current, seed);
         auto t1 = Time::now();
+        long long old_score = best.score;
         if (current.score > best.score) {
             cerr << "IMPROVED ";
             best = current;
@@ -211,7 +212,7 @@ int main(int argc, char *argv[]) {
         } else {
             cerr << "    -    ";
         }
-        cerr << input_name << " score: [" << best.score << " => " << current.score << "] ";
+        cerr << input_name << " score: [" << old_score << " => " << current.score << "] ";
         auto time_sec = chrono::duration_cast<sec>(t1 - t0).count();
         cerr << " solve time: " << time_sec << "[sec] " << std::endl;
     }
