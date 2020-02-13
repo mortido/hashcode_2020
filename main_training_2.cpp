@@ -385,8 +385,10 @@ void read_input(Inputs &inputs, const string &filename) {
 void save_solution(const Solution &sol, const string &filename) {
     ofstream fout(filename);
 
-    // TODO: output solution to fout.
-    //    fout << sol << endl;
+    fout << sol.commands.size() << endl;
+    for (auto c : sol.commands) {
+        c->serialize(fout);
+    }
     fout.close();
 }
 
