@@ -33,7 +33,7 @@ struct Solution {
 
     void reset() {
         score = -1e10;
-	indices.clear();
+        indices.clear();
     }
 };
 
@@ -46,9 +46,16 @@ struct Inputs {
 
 /******************** EVAL/SOLVE ********************/
 
-void eval_solution(Solution &sol) {
-    sol.score = static_cast<long long>(rand());
-    // TODO: calc solution score here.
+void eval_solution(const Inputs& inputs, Solution &sol) {
+
+    sol.score = 0;
+    for(int index:sol.indices){
+        sol.score+=inputs.slices[index];
+    }
+
+    if (sol.score>inputs.M){
+        sol.score = 0 ;
+    }
 }
 
 void solve(const Inputs &inputs, Solution &solution) {
@@ -73,7 +80,7 @@ void solve(const Inputs &inputs, Solution &solution) {
     // TODO: implement solving.
     // TODO: implement optimization after solving?
 
-    eval_solution(solution);
+    eval_solution(inputs, solution);
 }
 
 /******************** IO ********************/
@@ -89,7 +96,7 @@ void read_input(Inputs &inputs, const string &filename) {
     inputs.slices.resize(inputs.N);
 
     forn (i, inputs.N) {
-      fin >> inputs.slices[i];
+        fin >> inputs.slices[i];
     }
 
     fin.close();
@@ -100,10 +107,10 @@ void save_solution(const Solution &sol, const string &filename) {
 
     fout << sol.indices.size() << endl;
     forn (i, sol.indices.size()) {
-      if (i > 0) {
-	fout << " ";
-      }
-      fout << sol.indices[i];
+        if (i > 0) {
+            fout << " ";
+        }
+        fout << sol.indices[i];
     }
     fout.close();
 }
@@ -119,10 +126,9 @@ bool read_solution(Solution &solution, const string &filename) {
     fin >> N;
     solution.indices.resize(N);
     forn (i, N) {
-      fin >> solution.indices[i];
+        fin >> solution.indices[i];
     }
 
-    eval_solution(solution);
     return true;
 }
 
@@ -159,6 +165,7 @@ int main(int argc, char *argv[]) {
     Solution best;
     cerr << "LOADING PREV SOLUTION...";
     if (read_solution(best, ans_name)) {
+        eval_solution(inputs, best);
         cerr << " OK score:  " << best.score << endl;
     } else {
         cerr << " FAILED - doesn't exist" << endl;
