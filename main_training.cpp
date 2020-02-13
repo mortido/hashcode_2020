@@ -40,7 +40,6 @@ struct Solution {
 struct Inputs {
     int M;
     size_t N = 0;
-
     std::vector<int> slices;
 };
 
@@ -49,12 +48,12 @@ struct Inputs {
 void eval_solution(const Inputs& inputs, Solution &sol) {
 
     sol.score = 0;
-    for(int index:sol.indices){
-        sol.score+=inputs.slices[index];
+    for (int index:sol.indices) {
+        sol.score += inputs.slices[index];
     }
 
-    if (sol.score>inputs.M){
-        sol.score = 0 ;
+    if (sol.score > inputs.M) {
+        sol.score = 0;
     }
 }
 
