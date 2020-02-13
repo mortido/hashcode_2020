@@ -25,11 +25,18 @@ const int NUM_THREADS = 6;
 
 #define forn(i, n) for (int i = 0; i < (int)(n); i++)
 
-int distance(int x1, int y1, int x2, int y2) {
-    return (int) ceil(sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2)));
-}
-
 /******************** DATA TYPES ********************/
+
+struct Point {
+    int x_, y_;
+
+    Point(int x, int y) : x_(x), y_(y) {}
+    Point() : x_(0), y_(0) {}
+
+    int distance(const Point to) const {
+	return (int) ceil(sqrt((to.x_ - x_) * (to.x_ - x_) + (to.y_ - y_) * (to.y_ - y_)));
+    }
+};
 
 struct Drone;
 struct Warehouse;
@@ -56,13 +63,13 @@ typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
 
 struct Warehouse {
     int id;
-    int y, x;
+    Point position;
     Pack availability;
 };
 
 struct Drone {
     int id;
-    int y, x;
+    Point position;
     int elapsed = 0;
     Pack inventory;
 
@@ -74,22 +81,21 @@ struct Drone {
         elapsed = 0;
     }
 
-    int evaluate(int x, int y) const {
-        return distance(this->x, x, this->y, y);
+    int evaluate(Point to) const {
+        return position.distance(to);
     }
 
-    int move(int x, int y) {
-        int d = distance(this->x, x, this->y, y);
+    int move(Point to) {
+        int d = evaluate(to);
         elapsed += d;
-        this->x = x;
-        this->y = y;
+	this->position = to;
         return d;
     }
 };
 
 struct Order {
     int id;
-    int y, x;
+    Point position;
     Pack items;
 };
 
@@ -134,7 +140,7 @@ struct Load : Command {
 
         return
                 drone.elapsed +
-                drone.evaluate(warehouse.x, warehouse.y) +
+                drone.evaluate(warehouse.position) +
                 1;
     }
 
@@ -142,7 +148,7 @@ struct Load : Command {
         auto &drone = world.drones[drone_id];
         auto &warehouse = world.warehouses[warehouse_id];
 
-        drone.elapsed += drone.move(warehouse.x, warehouse.y);
+        drone.elapsed += drone.move(warehouse.position);
         drone.elapsed += 1;
 
         int leftover = warehouse.availability[product_id];
@@ -173,7 +179,7 @@ struct Unload : Load {
 
         return
                 drone.elapsed +
-                drone.evaluate(warehouse.x, warehouse.y) +
+                drone.evaluate(warehouse.position) +
                 1;
     }
 
@@ -181,7 +187,7 @@ struct Unload : Load {
         auto &drone = world.drones[drone_id];
         auto &warehouse = world.warehouses[warehouse_id];
 
-        drone.elapsed += drone.move(warehouse.x, warehouse.y);
+        drone.elapsed += drone.move(warehouse.position);
         drone.elapsed += 1;
 
         int leftover = drone.inventory[product_id];
@@ -216,7 +222,7 @@ struct Deliver : Command {
 
         return
                 drone.elapsed +
-                drone.evaluate(order.x, order.y) +
+                drone.evaluate(order.position) +
                 1;
     }
 
@@ -224,7 +230,7 @@ struct Deliver : Command {
         auto &drone = world.drones[drone_id];
         auto &order = world.orders[order_id];
 
-        drone.elapsed += drone.move(order.x, order.y);
+        drone.elapsed += drone.move(order.position);
         drone.elapsed += 1;
 
         assert(((void) "order does not require this type ", order.items.count(product_id) > 0));
@@ -401,7 +407,7 @@ void solve_mort(Inputs world, Solution &solution) {
 //                for (auto it = earliest_drone->inventory.begin(); it != earliest_drone->inventory.end(); ++it) {
 //                    auto item = order.items.find(it->first);
 //                    if (item != order.items.end()) {
-//                        score = distance(order.x, order.y, earliest_drone->x, earliest_drone->y);
+//                        score = order.position.distance(earliest_drone->position);
 //                        dc->drone_id = earliest_drone->id;
 //                        dc->order_id = order.id;
 //                        dc->product_id = item->first;
@@ -473,7 +479,7 @@ void read_input(Inputs &inputs, const string &filename) {
     }
 
     int w, h /* Size of world */;
-    int nd, wm /* Number of drones, number of turns, max payload */;
+    int nd; /* Number of drones, number of turns, max payload */;
     fin >> w >> h >> nd >> inputs.turns >> inputs.max_payload;
     inputs.drones.resize(nd);
     forn(i, nd) {
@@ -491,8 +497,8 @@ void read_input(Inputs &inputs, const string &filename) {
     fin >> nw;
     inputs.warehouses.resize(nw);
     forn(i, nw) {
-        fin >> inputs.warehouses[i].x;
-        fin >> inputs.warehouses[i].y;
+        fin >> inputs.warehouses[i].position.x_;
+        fin >> inputs.warehouses[i].position.y_;
         inputs.warehouses[i].id = i;
 
         forn(j, np) {
@@ -506,8 +512,8 @@ void read_input(Inputs &inputs, const string &filename) {
     fin >> no;
     inputs.orders.resize(no);
     forn(i, no) {
-        fin >> inputs.orders[i].x;
-        fin >> inputs.orders[i].y;
+        fin >> inputs.orders[i].position.x_;
+        fin >> inputs.orders[i].position.y_;
         inputs.orders[i].id = i;
         int ni; /* Number of items in order i */
         fin >> ni;
@@ -538,8 +544,8 @@ void export_input(Inputs inputs, const string &filename) {
         if (i > 0) {
             fout << ", ";
         }
-        fout << "{\"x\": " << inputs.warehouses[i].x;
-        fout << ", \"y\": " << inputs.warehouses[i].y;
+        fout << "{\"x\": " << inputs.warehouses[i].position.x_;
+        fout << ", \"y\": " << inputs.warehouses[i].position.y_;
         fout << ", \"availability\": [";
         bool j = false;
         for (auto it : inputs.warehouses[i].availability) {
@@ -559,8 +565,8 @@ void export_input(Inputs inputs, const string &filename) {
         if (i > 0) {
             fout << ", ";
         }
-        fout << "{\"x\": " << inputs.orders[i].x;
-        fout << ", \"y\": " << inputs.orders[i].y;
+        fout << "{\"x\": " << inputs.orders[i].position.x_;
+        fout << ", \"y\": " << inputs.orders[i].position.y_;
         fout << ", \"items\": [";
         bool j = false;
         for (auto it : inputs.orders[i].items) {
