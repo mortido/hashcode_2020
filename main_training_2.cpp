@@ -37,17 +37,17 @@ struct Order;
 
 struct Inputs {
     std::vector<Drone> drones;
-    int turns {};
-    int max_payload {};
+    int turns{};
+    int max_payload{};
 
     std::vector<int> stock;  // map[product_id] => weight
     std::vector<Warehouse> warehouses;
     std::vector<Order> orders;
 
     void update_turns() {
-      int next_turns = turns;
-      for (const auto& drone : drones) {
-      }
+        int next_turns = turns;
+        for (const auto &drone : drones) {
+        }
     }
 };
 
@@ -326,9 +326,9 @@ struct Solution {
 
 /******************** EVAL/SOLVE ********************/
 
-void eval_solution(const Inputs& input, Solution &sol) {
-  auto world = input;
-  long long score = 0;
+void eval_solution(const Inputs &input, Solution &sol) {
+    auto world = input;
+    long long score = 0;
 
   unordered_map<int, int> drone_ticks {};
   unordered_set<int> fulfilled {};
@@ -348,8 +348,8 @@ void eval_solution(const Inputs& input, Solution &sol) {
       auto& order = world.orders[i];
       size_t order_sum = 0;
 
-      for (const auto& pair : order.items) {
-        order_sum += pair.second;
+      for (const auto &pair : order.items) {
+          order_sum += pair.second;
       }
 
       if (order_sum == 0 && fulfilled.count(i) == 0) {
@@ -370,7 +370,7 @@ void solve_mort(Inputs world, Solution &solution) {
     while (true) {
         shared_ptr<Drone> earliest_drone = nullptr;
         int time = world.turns * 2;
-        for(auto& drone: world.drones) {
+        for (auto &drone: world.drones) {
             if (drone.elapsed < time) {
                 time = drone.elapsed;
                 earliest_drone = make_shared<Drone>(drone);
@@ -381,8 +381,22 @@ void solve_mort(Inputs world, Solution &solution) {
         }
 
         shared_ptr<Command> c = nullptr;
-        for(auto& order:world.orders){
+        for (auto &order:world.orders) {
+            for (auto it = order.items.begin(); it != order.items.end(); ++it) {
 
+                Load l;
+
+
+                Deliver d;
+                d.product_id = it->first;
+                d.drone_id = earliest_drone->id;
+                d.quantity = 0;
+                d.order_id = order.id;
+
+                solution.score += d.execute(world);
+                break;
+            }
+            break;
         }
 
 //        if (!earliest_drone->empty()) {
@@ -470,6 +484,9 @@ void read_input(Inputs &inputs, const string &filename) {
     int nd, wm /* Number of drones, number of turns, max payload */;
     fin >> w >> h >> nd >> inputs.turns >> inputs.max_payload;
     inputs.drones.resize(nd);
+    forn(i, nd) {
+        inputs.drones[i].id = i;
+    }
 
     int np; /* Number of product types */
     fin >> np;
@@ -486,11 +503,11 @@ void read_input(Inputs &inputs, const string &filename) {
         fin >> inputs.warehouses[i].y;
         inputs.warehouses[i].id = i;
 
-	forn(j, np) {
-	    int n; /* Availability of product j of warehouse i */
-	    fin >> n;
-	    inputs.warehouses[i].availability[j] += n;
-	}
+        forn(j, np) {
+            int n; /* Availability of product j of warehouse i */
+            fin >> n;
+            inputs.warehouses[i].availability[j] += n;
+        }
     }
 
     int no; /* Number of orders */
@@ -531,17 +548,17 @@ void export_input(Inputs inputs, const string &filename) {
         }
         fout << "{\"x\": " << inputs.warehouses[i].x;
         fout << ", \"y\": " << inputs.warehouses[i].y;
-	fout << ", \"availability\": [";
-	bool j = false;
-	for (auto it : inputs.warehouses[i].availability) {
+        fout << ", \"availability\": [";
+        bool j = false;
+        for (auto it : inputs.warehouses[i].availability) {
             if (j) {
                 fout << ", ";
             }
-	    fout << "{\"item_id\": " << it.first;
-	    fout << ", \"quantity\": " << it.second;
-	    fout << "}";
-	    j = true;
-	}
+            fout << "{\"item_id\": " << it.first;
+            fout << ", \"quantity\": " << it.second;
+            fout << "}";
+            j = true;
+        }
         fout << "]}";
     }
 
@@ -630,8 +647,8 @@ int main(int argc, char *argv[]) {
     Solution best;
     cerr << "LOADING PREV SOLUTION...";
     if (read_solution(best, ans_name)) {
-      eval_solution(inputs, best);
-      cerr << " OK score:  " << best.score << endl;
+        eval_solution(inputs, best);
+        cerr << " OK score:  " << best.score << endl;
     } else {
         cerr << " FAILED - doesn't exist" << endl;
     }
