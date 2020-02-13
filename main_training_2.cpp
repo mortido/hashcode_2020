@@ -55,11 +55,13 @@ typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
 // quantity cannot be 0
 
 struct Warehouse {
+    int id;
     int y, x;
     Pack availability;
 };
 
 struct Drone {
+    int id;
     int y, x;
     int elapsed = 0;
     Pack inventory;
@@ -86,6 +88,7 @@ struct Drone {
 };
 
 struct Order {
+    int id;
     int y, x;
     Pack items;
 };
@@ -357,35 +360,63 @@ void solve_mort(Inputs world, Solution &solution) {
     solution.reset();
 
     while (true) {
-        size_t earliest_drone = 0;
+        shared_ptr<Drone> earliest_drone = nullptr;
         int time = world.turns * 2;
-        forn(drone_i, world.drones.size()) {
-            if (world.drones[drone_i].elapsed < time) {
-                time = world.drones[drone_i].elapsed;
-                earliest_drone = drone_i;
+        for(auto& drone: world.drones) {
+            if (drone.elapsed < time) {
+                time = drone.elapsed;
+                earliest_drone = make_shared<Drone>(drone);
             }
         }
         if (time >= world.turns) {
             break;
         }
 
-        auto drone = world.drones[earliest_drone];
-
         shared_ptr<Command> c = nullptr;
+        for(auto& order:world.orders){
 
-        if (!drone.empty()) {
-            // TODO: find best order to execute.
-
-
-            // TODO: if there is no one with exist items - СТРАДАТ - unload to closest warehouse.
-
-        } else {
-            // TODO: find best warehouse.
-            c = make_shared<Load>();
         }
 
+//        if (!earliest_drone->empty()) {
+//            long long min_score = 9999999999;
+//#           pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(min_score, earliest_drone, c, world) if(NUM_THREADS>1)
+//            forn(order_i, world.orders.size()) {
+//                long long score = 9999999999;
+//                shared_ptr<Deliver> dc = nullptr;
+//                auto order = world.orders[order_i];
+//                for (auto it = earliest_drone->inventory.begin(); it != earliest_drone->inventory.end(); ++it) {
+//                    auto item = order.items.find(it->first);
+//                    if (item != order.items.end()) {
+//                        score = distance(order.x, order.y, earliest_drone->x, earliest_drone->y);
+//                        dc->drone_id = earliest_drone->id;
+//                        dc->order_id = order.id;
+//                        dc->product_id = item->first;
+//                        dc->quantity = min(item->second, it->second);
+//                        break;
+//                    }
+//                }
+//
+//                if (score < min_score) {
+//#                   pragma omp critical(find_closest_order)
+//                    if (score < min_score) {
+//                        min_score = score;
+//                        c = dc;
+//                    }
+//                }
+//            }
+//
+//            if (!c) {
+//                // TODO: if there is no one with exist items - СТРАДАТ - unload to closest warehouse.
+//            }
+//
+//        } else {
+//            // take first required item in orders.
+//            int required_item =
+//            c = make_shared<Load>();
+//        }
+
         c = make_shared<Wait>();
-        dynamic_cast<Wait*>(c.get())->time = 1;
+        dynamic_cast<Wait *>(c.get())->time = 1;
 
         solution.score += c->execute(world);
         solution.commands.push_back(c);
@@ -427,11 +458,10 @@ void read_input(Inputs &inputs, const string &filename) {
         exit(1);
     }
 
-    // TODO: read input from file.
     int w, h /* Size of world */;
     int nd, wm /* Number of drones, number of turns, max payload */;
     fin >> w >> h >> nd >> inputs.turns >> inputs.max_payload;
-    inputs.resize(nd);
+    inputs.drones.resize(nd);
 
     int np; /* Number of product types */
     fin >> np;
@@ -446,6 +476,7 @@ void read_input(Inputs &inputs, const string &filename) {
     forn(i, nw) {
         fin >> inputs.warehouses[i].x;
         fin >> inputs.warehouses[i].y;
+        inputs.warehouses[i].id = i;
 
 	forn(j, np) {
 	    int n; /* Availability of product j of warehouse i */
@@ -460,7 +491,7 @@ void read_input(Inputs &inputs, const string &filename) {
     forn(i, no) {
         fin >> inputs.orders[i].x;
         fin >> inputs.orders[i].y;
-
+        inputs.orders[i].id = i;
         int ni; /* Number of items in order i */
         fin >> ni;
         forn(j, ni) {
