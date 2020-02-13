@@ -396,8 +396,6 @@ void solve_mort(Inputs world, Solution &solution) {
             break;
         }
 
-        cout << "Drone " << earliest_drone->id << " " << time << endl;
-
 //        shared_ptr<Command> c = nullptr;
         for (auto &order:world.orders) {
             if(order.items.empty()){
