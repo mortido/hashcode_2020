@@ -331,28 +331,36 @@ void eval_solution(const Inputs& input, Solution &sol) {
   long long score = 0;
 
   unordered_map<int, int> drone_ticks {};
+  unordered_set<int> fulfilled {};
+
   for (size_t i = 0; i < input.drones.size(); i++) {
     drone_ticks.insert(make_pair<int, int>(i, 0));
   }
 
   for (const auto& command : sol.commands) {
-    int ticks_elapsed = command->evaluate(world);
+    int ticks_elapsed = command->evaluate(world) - world.drones[command->drone_id].elapsed;
+    command->serialize(cout);
+    cout << ticks_elapsed << endl;
     drone_ticks[command->drone_id] += ticks_elapsed;
 
     command->execute(world);
-    for (const auto& order : world.orders) {
+    for (size_t i = 0; i < world.orders.size(); i++) {
+      auto& order = world.orders[i];
       size_t order_sum = 0;
 
       for (const auto& pair : order.items) {
         order_sum += pair.second;
       }
 
-      if (order_sum == 0) {
+      if (order_sum == 0 && fulfilled.count(i) == 0) {
         // Fulfilled
-        score += ceil((input.turns - drone_ticks[command->drone_id]) / input.turns * 100);
+        cerr << "done " << i << " at " << drone_ticks[command->drone_id] << endl;
+        fulfilled.insert(i);
+        score += ceil((input.turns - drone_ticks[command->drone_id]) / static_cast<float>(input.turns) * 100);
       }
     }
   }
+  cerr << "S"<<score << endl;
   sol.score = score;
 }
 
