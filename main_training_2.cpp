@@ -430,7 +430,8 @@ void read_input(Inputs &inputs, const string &filename) {
     // TODO: read input from file.
     int w, h /* Size of world */;
     int nd, wm /* Number of drones, number of turns, max payload */;
-    fin >> w >> h >> nd >> inputs.turns >> wm;
+    fin >> w >> h >> nd >> inputs.turns >> inputs.max_payload;
+    inputs.resize(nd);
 
     int np; /* Number of product types */
     fin >> np;
