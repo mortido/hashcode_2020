@@ -95,9 +95,9 @@ unsigned solve(const Inputs &inputs, Solution &solution, unsigned seed) {
 
     long sum = 0;
 
-    for (auto a : inputs.slices) {
-	if (sum + a) {
-	  break;
+    for (auto a : v) {
+	if (sum + a > inputs.M) {
+	    break;
 	}
 
 	auto it = std::find(inputs.slices.begin(), inputs.slices.end(), a);
