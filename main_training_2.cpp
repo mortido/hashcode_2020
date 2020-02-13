@@ -252,7 +252,7 @@ struct Wait : Command {
     }
 };
 
-Command *deserialize(std::istream &in) {
+shared_ptr<Command> deserialize(std::istream &in) {
     char c;
     int drone_id;
 
@@ -261,7 +261,7 @@ Command *deserialize(std::istream &in) {
 
     switch (c) {
         case Load::C: {
-            auto result = new Load();
+            auto result = make_shared<Load>();
             in >> result->warehouse_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -269,7 +269,7 @@ Command *deserialize(std::istream &in) {
         }
 
         case Unload::C: {
-            auto result = new Unload();
+            auto result = make_shared<Unload>();
             in >> result->warehouse_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -277,7 +277,7 @@ Command *deserialize(std::istream &in) {
         }
 
         case Deliver::C: {
-            auto result = new Deliver();
+            auto result = make_shared<Deliver>();
             in >> result->order_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -285,7 +285,7 @@ Command *deserialize(std::istream &in) {
         }
 
         case Wait::C: {
-            auto result = new Wait();
+            auto result = make_shared<Wait>();
             in >> result->time;
             return result;
         }
@@ -398,17 +398,12 @@ bool read_solution(Solution &solution, const string &filename) {
         return false;
     }
 
-    string buf;
-    while (getline(fin, buf)) {
-        istringstream iss(buf);
-        // TODO: read solution from fin.
-//        int f1, f2;
-//        iss >> f1;
-//        if (iss >> f2) {
-//            sol.order.push_back(Slide{f1, f2, getTags({f1, f2})});
-//        } else {
-//            sol.order.push_back(Slide{f1, -1, photos[f1].tags});
-//        }
+    int n;
+    fin >> n;
+
+    forn(i, n) {
+        auto cmd = deserialize(fin);
+        solution.commands.push_back(cmd);
     }
 
     eval_solution(solution);
