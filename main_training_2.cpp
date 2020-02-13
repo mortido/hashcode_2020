@@ -229,7 +229,7 @@ struct Deliver : Command {
 
         if (drone.elapsed < world.turns) {
             // TODO: check that order fullfilled
-            return ceil(100.0 * ((double) (world_state.turns - drone.elapsed) / world_state.turns));
+            return ceil(100.0 * ((double) (world.turns - drone.elapsed) / world.turns));
         }
 
         return 0;
