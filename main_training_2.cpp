@@ -695,7 +695,7 @@ int main(int argc, char *argv[]) {
     }
 
     cerr << endl << "SOLVING..." << endl;
-    /*const int max_repeats = 10;
+    const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
         solve_mort(inputs, current);
@@ -711,6 +711,6 @@ int main(int argc, char *argv[]) {
         cerr << input_name << " score: [" << old_score << " => " << current.score << "] ";
         auto time_sec = chrono::duration_cast<sec>(t1 - t0).count();
         cerr << " solve time: " << time_sec << "[sec] " << std::endl;
-    }*/
+    }
     return 0;
 }
