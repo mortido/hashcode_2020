@@ -6,3 +6,4 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fopenmp")
 
 add_executable(hashcode_2020 main.cpp)
 add_executable(hashcode_2020_training main_training.cpp)
+add_executable(hashcode_2020_training_2 main_training_2.cpp)
