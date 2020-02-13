@@ -89,20 +89,20 @@ unsigned solve(const Inputs &inputs, Solution &solution, unsigned seed) {
     double max_score = 0.0;
     size_t max_score_element = -1;
 
-    auto v = inputs.slices;
+    vector<size_t> indices(inputs.N);
+    iota(indices.begin(), indices.end(), 0);
     auto rnd = std::default_random_engine(seed);
-    shuffle (v.begin(), v.end(), rnd);
+    shuffle (indices.begin(), indices.end(), rnd);
 
     long sum = 0;
 
-    for (auto a : v) {
+    for (auto i : indices) {
+        auto a = inputs.slices[i];
 	if (sum + a > inputs.M) {
 	    break;
 	}
 
-	auto it = std::find(inputs.slices.begin(), inputs.slices.end(), a);
-	assert(it != inputs.slices.end());
-	solution.indices.push_back(std::distance(inputs.slices.begin(), it));
+	solution.indices.push_back(i);
 	sum += a;
     }
 
