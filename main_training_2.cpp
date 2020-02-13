@@ -410,6 +410,12 @@ void read_input(Inputs &inputs, const string &filename) {
     forn(i, nw) {
         fin >> inputs.warehouses[i].x;
         fin >> inputs.warehouses[i].y;
+
+	forn(j, np) {
+	    int n; /* Availability of product j of warehouse i */
+	    fin >> n;
+	    inputs.warehouses[i].availability[j] += n;
+	}
     }
 
     int no; /* Number of orders */
@@ -430,6 +436,63 @@ void read_input(Inputs &inputs, const string &filename) {
 
     // TODO: print statistics to cerr
     fin.close();
+}
+
+void export_input(Inputs inputs, const string &filename) {
+    ofstream fout(filename);
+
+    fout << "{\"stock\": [";
+    forn(i, inputs.stock.size()) {
+        if (i > 0) {
+            fout << ", ";
+        }
+        fout << inputs.stock[i];
+    }
+
+    fout << "], \"warehouses\": [";
+    forn(i, inputs.warehouses.size()) {
+        if (i > 0) {
+            fout << ", ";
+        }
+        fout << "{\"x\": " << inputs.warehouses[i].x;
+        fout << ", \"y\": " << inputs.warehouses[i].y;
+	fout << ", \"availability\": [";
+	bool j = false;
+	for (auto it : inputs.warehouses[i].availability) {
+            if (j) {
+                fout << ", ";
+            }
+	    fout << "{\"item_id\": " << it.first;
+	    fout << ", \"quantity\": " << it.second;
+	    fout << "}";
+	    j = true;
+	}
+        fout << "]}";
+    }
+
+    fout << "], \"orders\": [";
+    forn(i, inputs.orders.size()) {
+        if (i > 0) {
+            fout << ", ";
+        }
+        fout << "{\"x\": " << inputs.orders[i].x;
+        fout << ", \"y\": " << inputs.orders[i].y;
+        fout << ", \"items\": [";
+        bool j = false;
+        for (auto it : inputs.orders[i].items) {
+            if (j) {
+                fout << ", ";
+            }
+            fout << "{\"id\": " << it.first;
+            fout << ", \"quantity\": " << it.second;
+            fout << "}";
+            j = true;
+        }
+        fout << "]}";
+    }
+    fout << "]}";
+
+    fout.close();
 }
 
 void save_solution(const Solution &sol, const string &filename) {
@@ -486,6 +549,8 @@ int main(int argc, char *argv[]) {
     cerr << "INPUTS...";
     read_input(inputs, input_name);
     cerr << " OK" << endl;
+
+    export_input(inputs, replace_ext(input_name, "in.json"));
 
     Solution current;
     Solution best;
