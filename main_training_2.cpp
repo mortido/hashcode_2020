@@ -27,6 +27,8 @@ const int NUM_THREADS = 6;
 
 /******************** DATA TYPES ********************/
 
+struct Inputs;
+
 struct Command {
     size_t drone_id;
 
@@ -46,6 +48,10 @@ protected:
     std::string msg_;
 };
 
+int distance(int x1, int y1, int x2, int y2) {
+    return (int) ceil ((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+}
+
 struct Load : Command {
     static const char C = 'L';
 
@@ -54,14 +60,18 @@ struct Load : Command {
     int quantity;
 
     void serialize(std::ostream &out) {
-      out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+        out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+    }
+
+    int execute(Inputs& world) {
+        return 0;
     }
 };
 
 struct Unload : Load {
     static const char C = 'U';
     void serialize(std::ostream &out) {
-      out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+	out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
     }
 };
 
@@ -72,7 +82,7 @@ struct Deliver : Command {
 
     static const char C = 'D';
     void serialize(std::ostream &out) {
-      out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
+	out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
     }
 };
 
@@ -81,7 +91,7 @@ struct Wait : Command {
 
     static const char C = 'W';
     void serialize(std::ostream &out) {
-      out << drone_id << ' ' << time << endl;
+	out << drone_id << ' ' << time << endl;
     }
 };
 
@@ -108,6 +118,20 @@ Command* deserialize(std::istream& in) {
 	    cin >> result->quantity;
 	    return result;
 	}
+
+        case Deliver::C: {
+	    auto result = new Deliver();
+	    cin >> result->order_id;
+	    cin >> result->product_id;
+	    cin >> result->quantity;
+	    return result;
+        }
+
+        case Wait::C: {
+	    auto result = new Wait();
+	    cin >> result->time;
+	    return result;
+        }
     }
 
     throw parse_error("cannot parse command");
@@ -131,6 +155,7 @@ struct Stock {
 };
 
 typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
+// quantity cannot be 0
 
 struct Warehouse {
     int y, x;
@@ -152,7 +177,6 @@ struct Order {
 };
 
 struct Inputs {
-    std::vector<int> world;
     std::vector<Drone> drones;
     int turns;
     int max_payload;
@@ -160,6 +184,7 @@ struct Inputs {
     Stock stock;
 
     std::vector<Warehouse> warehouses;
+    std::vector<Order> orders;
 };
 
 /******************** EVAL/SOLVE ********************/
