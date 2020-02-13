@@ -27,12 +27,61 @@ const int NUM_THREADS = 6;
 
 /******************** DATA TYPES ********************/
 
-struct Inputs;
+struct Drone;
+struct Warehouse;
+struct Order;
+
+struct Inputs {
+    std::vector<Drone> drones;
+    int turns;
+    int max_payload;
+
+    std::vector<int> stock;  // map[product_id] => weight
+    std::vector<Warehouse> warehouses;
+    std::vector<Order> orders;
+};
+
+typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
+// quantity cannot be 0
+
+struct Warehouse {
+    int y, x;
+    Pack availability;
+};
+
+struct Drone {
+    int y, x;
+    int elapsed = 0;
+    Pack inventory;
+
+    bool empty() {
+        return inventory.empty();
+    }
+
+    void reset() {
+        elapsed = 0;
+    }
+
+    int evaluate(int x, int y) const {
+        return 0;
+    }
+
+    int move(int x, int y) {
+        return 0;
+    }
+};
+
+struct Order {
+    int y, x;
+    Pack items;
+};
 
 struct Command {
     size_t drone_id;
 
     virtual void serialize(std::ostream& out) = 0;
+    virtual int evaluate(Inputs world) = 0;
+    virtual int execute(Inputs& world) = 0;
 };
 
 class parse_error : public std::exception {
@@ -63,15 +112,51 @@ struct Load : Command {
         out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
     }
 
+    int evaluate(Inputs world) {
+        const auto drone = world.drones[drone_id];
+        const auto warehouse = world.warehouses[warehouse_id];
+
+        return
+            drone.elapsed +
+            drone.evaluate(warehouse.x, warehouse.y) +
+            1;
+    }
+
     int execute(Inputs& world) {
-        return 0;
+        auto& drone = world.drones[drone_id];
+        auto& warehouse = world.warehouses[warehouse_id];
+
+        drone.elapsed += drone.move(warehouse.x, warehouse.y);
+        drone.elapsed += 1;
+
+        return drone.elapsed;
     }
 };
 
 struct Unload : Load {
     static const char C = 'U';
     void serialize(std::ostream &out) {
-	out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+        out << drone_id << ' ' << C << warehouse_id << ' ' << product_id << ' ' << quantity << endl;
+    }
+
+    int evaluate(Inputs world) {
+        const auto drone = world.drones[drone_id];
+        const auto warehouse = world.warehouses[warehouse_id];
+
+        return
+            drone.elapsed +
+            drone.evaluate(warehouse.x, warehouse.y) +
+            1;
+    }
+
+    int execute(Inputs& world) {
+        auto& drone = world.drones[drone_id];
+        auto& warehouse = world.warehouses[warehouse_id];
+
+        drone.elapsed += drone.move(warehouse.x, warehouse.y);
+        drone.elapsed += 1;
+
+        return drone.elapsed;
     }
 };
 
@@ -82,7 +167,19 @@ struct Deliver : Command {
 
     static const char C = 'D';
     void serialize(std::ostream &out) {
-	out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
+        out << drone_id << ' ' << order_id << ' ' << product_id << ' ' << quantity << endl;
+    }
+
+    int evaluate(Inputs world) {
+        const auto drone = world.drones[drone_id];
+        const auto product = world.stock[product_id];
+
+        return 1;
+    }
+
+    int execute(Inputs& world) {
+        auto& drone = world.drones[drone_id];
+        return 1;
     }
 };
 
@@ -91,7 +188,18 @@ struct Wait : Command {
 
     static const char C = 'W';
     void serialize(std::ostream &out) {
-	out << drone_id << ' ' << time << endl;
+        out << drone_id << ' ' << time << endl;
+    }
+
+    int evaluate(Inputs world) {
+        const auto drone = world.drones[drone_id];
+        return time;
+    }
+
+    int execute(Inputs& world) {
+        auto& drone = world.drones[drone_id];
+        drone.elapsed += time;
+        return time;
     }
 };
 
@@ -103,34 +211,34 @@ Command* deserialize(std::istream& in) {
     cin >> c;
 
     switch(c) {
-	case Load::C: {
-	    auto result = new Load();
-	    cin >> result->warehouse_id;
-	    cin >> result->product_id;
-	    cin >> result->quantity;
-	    return result;
-	}
+        case Load::C: {
+            auto result = new Load();
+            cin >> result->warehouse_id;
+            cin >> result->product_id;
+            cin >> result->quantity;
+            return result;
+        }
 
-	case Unload::C: {
-	    auto result = new Unload();
-	    cin >> result->warehouse_id;
-	    cin >> result->product_id;
-	    cin >> result->quantity;
-	    return result;
-	}
+        case Unload::C: {
+            auto result = new Unload();
+            cin >> result->warehouse_id;
+            cin >> result->product_id;
+            cin >> result->quantity;
+            return result;
+        }
 
         case Deliver::C: {
-	    auto result = new Deliver();
-	    cin >> result->order_id;
-	    cin >> result->product_id;
-	    cin >> result->quantity;
-	    return result;
+            auto result = new Deliver();
+            cin >> result->order_id;
+            cin >> result->product_id;
+            cin >> result->quantity;
+            return result;
         }
 
         case Wait::C: {
-	    auto result = new Wait();
-	    cin >> result->time;
-	    return result;
+            auto result = new Wait();
+            cin >> result->time;
+            return result;
         }
     }
 
@@ -145,46 +253,8 @@ struct Solution {
 
     void reset() {
         score = -1e10;
-	commands.clear();
+        commands.clear();
     }
-};
-
-struct Stock {
-    size_t id;
-    int weight;
-};
-
-typedef std::unordered_map<size_t, int> Pack;  // map[product_id] => quantity
-// quantity cannot be 0
-
-struct Warehouse {
-    int y, x;
-    Pack availability;
-};
-
-struct Drone {
-    int y, x;
-    Pack inventory;
-
-    bool empty() {
-        return inventory.empty();
-    }
-};
-
-struct Order {
-    int y, x;
-    Pack items;
-};
-
-struct Inputs {
-    std::vector<Drone> drones;
-    int turns;
-    int max_payload;
-
-    Stock stock;
-
-    std::vector<Warehouse> warehouses;
-    std::vector<Order> orders;
 };
 
 /******************** EVAL/SOLVE ********************/
