@@ -17,6 +17,7 @@
 #include <sstream>
 #include <memory.h>
 #include <chrono>
+#include <random>
 
 using namespace std;
 
@@ -57,29 +58,32 @@ void eval_solution(const Inputs& inputs, Solution &sol) {
     }
 }
 
-void solve(const Inputs &inputs, Solution &solution) {
+unsigned solve(const Inputs &inputs, Solution &solution, unsigned seed) {
     solution.reset();
 
     /** EXAMPLE: find next element with max score for greedy algorithm **/
     double max_score = 0.0;
     size_t max_score_element = -1;
 
-#   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
-    forn(i, inputs.N) {
-        double score = i;
-        if (score > max_score) {
-#           pragma omp critical(max_element_set)
-            if (score > max_score) {
-                max_score = score;
-                max_score_element = i;
-            }
-        }
+    auto v = inputs.slices;
+    auto rnd = std::default_random_engine(seed);
+    shuffle (v.begin(), v.end(), rnd);
+
+    long sum = 0;
+
+    for (auto a : inputs.slices) {
+	if (sum + a) {
+	  break;
+	}
+
+	auto it = std::find(inputs.slices.begin(), inputs.slices.end(), a);
+	assert(it != inputs.slices.end());
+	solution.indices.push_back(std::distance(inputs.slices.begin(), it));
+	sum += a;
     }
 
-    // TODO: implement solving.
-    // TODO: implement optimization after solving?
-
     eval_solution(inputs, solution);
+    return rnd();
 }
 
 /******************** IO ********************/
@@ -147,7 +151,7 @@ typedef std::chrono::high_resolution_clock Time;
 typedef chrono::duration<float> sec;
 
 int main(int argc, char *argv[]) {
-    srand(time(nullptr));
+    unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
     if (argc == 1) {
         cerr << "Please provide file name to solve" << endl;
         return 1;
@@ -174,7 +178,7 @@ int main(int argc, char *argv[]) {
     const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve(inputs, current);
+        seed = solve(inputs, current, seed);
         auto t1 = Time::now();
         if (current.score > best.score) {
             cerr << "IMPROVED ";
