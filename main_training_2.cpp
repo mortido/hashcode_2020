@@ -399,12 +399,13 @@ void solve_mort(Inputs world, Solution &solution) {
         }
 
 //        shared_ptr<Command> c = nullptr;
+        bool stop = true;
         for (auto &order:world.orders) {
             if(order.items.empty()){
                 continue;
             }
             for (auto it = order.items.begin(); it != order.items.end(); ++it) {
-
+                stop = false;
                 long long min_score = 9999999999;
                 int closest_wh_id = -1;
                 int items_count = -1;
@@ -442,6 +443,10 @@ void solve_mort(Inputs world, Solution &solution) {
                 solution.commands.push_back(make_shared<Deliver>(d));
                 break;
             }
+            break;
+        }
+
+        if(stop){
             break;
         }
 
