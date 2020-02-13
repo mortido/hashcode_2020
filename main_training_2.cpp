@@ -590,13 +590,11 @@ int main(int argc, char *argv[]) {
     Solution best;
     cerr << "LOADING PREV SOLUTION...";
     if (read_solution(best, ans_name)) {
-        cerr << " OK score:  " << best.score << endl;
+      eval_solution(inputs, best);
+      cerr << " OK score:  " << best.score << endl;
     } else {
         cerr << " FAILED - doesn't exist" << endl;
     }
-
-    eval_solution(inputs, best);
-    cerr << "SCORE:" << best.score << endl;
 
     cerr << endl << "SOLVING..." << endl;
     /*const int max_repeats = 10;
