@@ -26,7 +26,7 @@ const int NUM_THREADS = 6;
 #define forn(i, n) for (int i = 0; i < (int)(n); i++)
 
 int distance(int x1, int y1, int x2, int y2) {
-    return (int) ceil((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+    return (int) ceil(sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2)));
 }
 
 /******************** DATA TYPES ********************/
