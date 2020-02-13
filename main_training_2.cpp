@@ -396,8 +396,13 @@ void solve_mort(Inputs world, Solution &solution) {
             break;
         }
 
+        cout << "Drone " << earliest_drone->id << " " << time << endl;
+
 //        shared_ptr<Command> c = nullptr;
         for (auto &order:world.orders) {
+            if(order.items.empty()){
+                continue;
+            }
             for (auto it = order.items.begin(); it != order.items.end(); ++it) {
 
                 long long min_score = 9999999999;
