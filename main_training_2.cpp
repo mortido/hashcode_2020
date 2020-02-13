@@ -359,20 +359,22 @@ void eval_solution(const Inputs &input, Solution &sol) {
     drone_ticks[command->drone_id] += ticks_elapsed;
 
     command->execute(world);
-    for (size_t i = 0; i < world.orders.size(); i++) {
-      auto& order = world.orders[i];
-      size_t order_sum = 0;
+    if (dynamic_cast<Deliver*>(command.get())) {
+      for (size_t i = 0; i < world.orders.size(); i++) {
+        auto& order = world.orders[i];
+        size_t order_sum = 0;
 
-      for (const auto &pair : order.items) {
+        for (const auto& pair : order.items) {
           order_sum += pair.second;
-      }
+        }
 
-      if (order_sum == 0 && fulfilled.count(i) == 0) {
-        // Fulfilled
-        int ful_tick = drone_ticks[command->drone_id] - 1;
-        //cerr << "done " << i << " at " << ful_tick << endl;
-        fulfilled.insert(i);
-        score += ceil((input.turns - ful_tick) / static_cast<float>(input.turns) * 100);
+        if (order_sum == 0 && fulfilled.count(i) == 0) {
+          // Fulfilled
+          int ful_tick = drone_ticks[command->drone_id] - 1;
+          //cerr << "done " << i << " at " << ful_tick << endl;
+          fulfilled.insert(i);
+          score += ceil((input.turns - ful_tick) / static_cast<float>(input.turns) * 100);
+        }
       }
     }
   }
