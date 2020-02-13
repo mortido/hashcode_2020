@@ -91,7 +91,7 @@ struct Command {
 
     virtual int evaluate(Inputs world) = 0;
 
-    virtual int execute(Inputs &world) = 0;
+    virtual long long execute(Inputs &world) = 0;
 };
 
 class parse_error : public std::exception {
@@ -129,7 +129,7 @@ struct Load : Command {
                 1;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         auto &warehouse = world.warehouses[warehouse_id];
 
@@ -147,7 +147,7 @@ struct Load : Command {
 
         drone.inventory[product_id] += quantity;
 
-        return drone.elapsed;
+        return 0;
     }
 };
 
@@ -168,7 +168,7 @@ struct Unload : Load {
                 1;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         auto &warehouse = world.warehouses[warehouse_id];
 
@@ -186,7 +186,7 @@ struct Unload : Load {
 
         warehouse.availability[product_id] += quantity;
 
-        return drone.elapsed;
+        return 0;
     }
 };
 
@@ -211,7 +211,7 @@ struct Deliver : Command {
                 1;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         const auto order = world.orders[order_id];
 
@@ -227,7 +227,12 @@ struct Deliver : Command {
             drone.inventory.erase(product_id);
         }
 
-        return drone.elapsed;
+        if (drone.elapsed < world.turns) {
+            // TODO: check that order fullfilled
+            return ceil(100.0 * ((double) (world.turns - drone.elapsed) / world.turns));
+        }
+
+        return 0;
     }
 };
 
@@ -245,14 +250,14 @@ struct Wait : Command {
         return time;
     }
 
-    int execute(Inputs &world) {
+    long long execute(Inputs &world) {
         auto &drone = world.drones[drone_id];
         drone.elapsed += time;
-        return time;
+        return 0;
     }
 };
 
-Command *deserialize(std::istream &in) {
+shared_ptr<Command> deserialize(std::istream &in) {
     char c;
     int drone_id;
 
@@ -261,7 +266,7 @@ Command *deserialize(std::istream &in) {
 
     switch (c) {
         case Load::C: {
-            auto result = new Load();
+            auto result = make_shared<Load>();
             in >> result->warehouse_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -269,7 +274,7 @@ Command *deserialize(std::istream &in) {
         }
 
         case Unload::C: {
-            auto result = new Unload();
+            auto result = make_shared<Unload>();
             in >> result->warehouse_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -277,7 +282,7 @@ Command *deserialize(std::istream &in) {
         }
 
         case Deliver::C: {
-            auto result = new Deliver();
+            auto result = make_shared<Deliver>();
             in >> result->order_id;
             in >> result->product_id;
             in >> result->quantity;
@@ -285,7 +290,7 @@ Command *deserialize(std::istream &in) {
         }
 
         case Wait::C: {
-            auto result = new Wait();
+            auto result = make_shared<Wait>();
             in >> result->time;
             return result;
         }
@@ -313,28 +318,42 @@ void eval_solution(Solution &sol) {
     // TODO: calc solution score here.
 }
 
-void solve_mort(Inputs world_state, Solution &solution) {
+void solve_mort(Inputs world, Solution &solution) {
     solution.reset();
 
     while (true) {
         size_t earliest_drone = 0;
-        int time = world_state.turns * 2;
-        forn(drone_i, world_state.drones.size()) {
-            if (world_state.drones[drone_i].elapsed < time) {
-                time = world_state.drones[drone_i].elapsed;
+        int time = world.turns * 2;
+        forn(drone_i, world.drones.size()) {
+            if (world.drones[drone_i].elapsed < time) {
+                time = world.drones[drone_i].elapsed;
                 earliest_drone = drone_i;
             }
         }
-        if (time >= world_state.turns) {
+        if (time >= world.turns) {
             break;
         }
 
-        // find next best command for drone
-        // execute
-        // update drone.ellapsed?
-        Drone drone;
-        solution.score += ceil(100.0 * ((double) (world_state.turns - drone.elapsed) / world_state.turns));
-        solution.commands.push_back(nullptr);
+        auto drone = world.drones[earliest_drone];
+
+        shared_ptr<Command> c = nullptr;
+
+        if (!drone.empty()) {
+            // TODO: find best order to execute.
+
+
+            // TODO: if there is no one with exist items - СТРАДАТ - unload to closest warehouse.
+
+        } else {
+            // TODO: find best warehouse.
+            c = make_shared<Load>();
+        }
+
+        c = make_shared<Wait>();
+        dynamic_cast<Wait*>(c.get())->time = 1;
+
+        solution.score += c->execute(world);
+        solution.commands.push_back(c);
     }
 }
 
@@ -375,8 +394,39 @@ void read_input(Inputs &inputs, const string &filename) {
 
     // TODO: read input from file.
     int w, h /* Size of world */;
-    int nd, t, wm /* Number of drones, number of turns, max payload */;
-    fin >> w >> h >> nd >> t >> wm;
+    int nd, wm /* Number of drones, number of turns, max payload */;
+    fin >> w >> h >> nd >> inputs.turns >> wm;
+
+    int np; /* Number of product types */
+    fin >> np;
+    inputs.stock.resize(np);
+    forn(i, np) {
+        fin >> inputs.stock[i];
+    }
+
+    int nw; /* Number of warehouses */
+    fin >> nw;
+    inputs.warehouses.resize(nw);
+    forn(i, nw) {
+        fin >> inputs.warehouses[i].x;
+        fin >> inputs.warehouses[i].y;
+    }
+
+    int no; /* Number of orders */
+    fin >> no;
+    inputs.orders.resize(no);
+    forn(i, no) {
+        fin >> inputs.orders[i].x;
+        fin >> inputs.orders[i].y;
+
+        int ni; /* Number of items in order i */
+        fin >> ni;
+        forn(j, ni) {
+            int t;
+            fin >> t;
+            inputs.orders[i].items[t] += 1;
+        }
+    }
 
     // TODO: print statistics to cerr
     fin.close();
@@ -398,17 +448,12 @@ bool read_solution(Solution &solution, const string &filename) {
         return false;
     }
 
-    string buf;
-    while (getline(fin, buf)) {
-        istringstream iss(buf);
-        // TODO: read solution from fin.
-//        int f1, f2;
-//        iss >> f1;
-//        if (iss >> f2) {
-//            sol.order.push_back(Slide{f1, f2, getTags({f1, f2})});
-//        } else {
-//            sol.order.push_back(Slide{f1, -1, photos[f1].tags});
-//        }
+    int n;
+    fin >> n;
+
+    forn(i, n) {
+        auto cmd = deserialize(fin);
+        solution.commands.push_back(cmd);
     }
 
     eval_solution(solution);
@@ -455,7 +500,7 @@ int main(int argc, char *argv[]) {
     const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve(inputs, current);
+        solve_mort(inputs, current);
         auto t1 = Time::now();
         long long old_score = best.score;
         if (current.score > best.score) {
