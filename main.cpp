@@ -23,17 +23,15 @@ using namespace std;
 const int NUM_THREADS = 6;
 
 #define forn(i, n) for (int i = 0; i < (int)(n); i++)
-typedef std::chrono::high_resolution_clock Time;
-//typedef std::chrono::milliseconds ms;
-//typedef std::chrono::seconds sec;
-typedef chrono::duration<float> sec;
+
+/******************** DATA TYPES ********************/
 
 struct Solution {
     long long score = -1e10;
 
     void reset() {
         score = -1e10;
-        // TODO: reset solution.
+        // TODO: reset solution if its critical for solve logic.
     }
 };
 
@@ -42,11 +40,39 @@ struct Inputs {
     // TODO: inputs
 };
 
+/******************** EVAL/SOLVE ********************/
 
 void eval_solution(Solution &sol) {
     sol.score = static_cast<long long>(rand());
     // TODO: calc solution score here.
 }
+
+void solve(const Inputs &inputs, Solution &solution) {
+    solution.reset();
+
+    /** EXAMPLE: find next element with max score for greedy algorithm **/
+    double max_score = 0.0;
+    size_t max_score_element = -1;
+
+#   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
+    forn(i, inputs.N) {
+        double score = i;
+        if (score > max_score) {
+#           pragma omp critical(max_element_set)
+            if (score > max_score) {
+                max_score = score;
+                max_score_element = i;
+            }
+        }
+    }
+
+    // TODO: implement solving.
+    // TODO: implement optimization after solving?
+
+    eval_solution(solution);
+}
+
+/******************** IO ********************/
 
 void read_input(Inputs &inputs, const string &filename) {
     ifstream fin(filename);
@@ -73,7 +99,7 @@ void save_solution(const Solution &sol, const string &filename) {
 bool read_solution(Solution &solution, const string &filename) {
     ifstream fin(filename);
     if (!fin) {
-        return false; // todo: check
+        return false;
     }
 
     string buf;
@@ -93,29 +119,7 @@ bool read_solution(Solution &solution, const string &filename) {
     return true;
 }
 
-void solve(const Inputs &inputs, Solution &solution) {
-    solution.reset();
-
-    /** EXAMPLE: find next element with max score for greedy algorithm **/
-    double max_score = 0.0;
-    size_t max_score_element = -1;
-
-#   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
-    forn(i, inputs.N) {
-        double score = i;
-        if (score > max_score) {
-#           pragma omp critical(max_element_set)
-            if (score > max_score) {
-                max_score = score;
-                max_score_element = i;
-            }
-        }
-    }
-
-    // TODO: implement solving.
-
-    eval_solution(solution);
-}
+/******************** RUN SOLVER ********************/
 
 string replace_ext(string s, const string &newExt) {
     string::size_type i = s.rfind('.', s.length());
@@ -124,6 +128,11 @@ string replace_ext(string s, const string &newExt) {
     }
     return s;
 }
+
+typedef std::chrono::high_resolution_clock Time;
+//typedef std::chrono::milliseconds ms;
+//typedef std::chrono::seconds sec;
+typedef chrono::duration<float> sec;
 
 int main(int argc, char *argv[]) {
     srand(time(nullptr));
