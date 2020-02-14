@@ -26,11 +26,12 @@ const int NUM_THREADS = 6;
 
 /******************** DATA TYPES ********************/
 
+
 struct Solution {
     long long score = -1e10;
 
     void reset() {
-        score = -1e10;
+        score = 0;
         // TODO: reset solution if its critical for solve logic.
     }
 };
@@ -42,7 +43,7 @@ struct Inputs {
 
 /******************** EVAL/SOLVE ********************/
 
-void eval_solution(Solution &sol) {
+void eval_solution(Solution &sol, const Inputs &inputs) {
     sol.score = static_cast<long long>(rand());
     // TODO: calc solution score here.
 }
@@ -69,7 +70,7 @@ void solve(const Inputs &inputs, Solution &solution) {
     // TODO: implement solving.
     // TODO: implement optimization after solving?
 
-    eval_solution(solution);
+    eval_solution(solution, inputs);
 }
 
 /******************** IO ********************/
@@ -77,7 +78,7 @@ void solve(const Inputs &inputs, Solution &solution) {
 void read_input(Inputs &inputs, const string &filename) {
     ifstream fin(filename);
     if (!fin) {
-        cerr << "File " << filename << " not found" << endl;
+        cerr << "FILED: File " << filename << " not found" << endl;
         exit(1);
     }
 
@@ -115,7 +116,6 @@ bool read_solution(Solution &solution, const string &filename) {
 //        }
     }
 
-    eval_solution(solution);
     return true;
 }
 
@@ -130,8 +130,6 @@ string replace_ext(string s, const string &newExt) {
 }
 
 typedef std::chrono::high_resolution_clock Time;
-//typedef std::chrono::milliseconds ms;
-//typedef std::chrono::seconds sec;
 typedef chrono::duration<float> sec;
 
 int main(int argc, char *argv[]) {
@@ -144,17 +142,20 @@ int main(int argc, char *argv[]) {
     string ans_name = replace_ext(input_name, "out");
 
     Inputs inputs;
-    cerr << "INPUTS...";
+    cerr << "INPUTS... ";
     read_input(inputs, input_name);
-    cerr << " OK" << endl;
+    cerr << "OK" << endl;
 
     Solution current;
     Solution best;
-    cerr << "LOADING PREV SOLUTION...";
+    cerr << "LOADING PREV SOLUTION... ";
     if (read_solution(best, ans_name)) {
-        cerr << " OK score:  " << best.score << endl;
+        cerr << "OK" << endl;
+        cerr << "EVALUATING PREV SOLUTION... ";
+        eval_solution(best, inputs);
+        cerr << "score: " << best.score << endl;
     } else {
-        cerr << " FAILED - doesn't exist" << endl;
+        cerr << "FAILED: doesn't exist" << endl;
     }
 
     cerr << endl << "SOLVING..." << endl;
