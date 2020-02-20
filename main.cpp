@@ -126,8 +126,18 @@ void read_input(Inputs &inputs, const string &filename) {
 void save_solution(const Solution &sol, const string &filename) {
     ofstream fout(filename);
 
-    // TODO: output solution to fout.
-    //    fout << sol << endl;
+    fout << sol.signups.size() << endl;
+    forn(i, sol.signups.size()) {
+        fout << sol.signups[i];
+        fout << sol.books[i].size();
+        fout << endl;
+
+        forn(j, sol.books[i].size()) {
+            fout << sol.books[i][j];
+        }
+        fout << endl;
+    }
+
     fout.close();
 }
 
@@ -137,17 +147,19 @@ bool read_solution(Solution &solution, const string &filename) {
         return false;
     }
 
-    string buf;
-    while (getline(fin, buf)) {
-        istringstream iss(buf);
-        // TODO: read solution from fin.
-//        int f1, f2;
-//        iss >> f1;
-//        if (iss >> f2) {
-//            sol.order.push_back(Slide{f1, f2, getTags({f1, f2})});
-//        } else {
-//            sol.order.push_back(Slide{f1, -1, photos[f1].tags});
-//        }
+    fin >> solution.A;
+    solution.signups.resize(solution.A);
+    solution.books.resize(solution.A);
+
+    forn(i, solution.A) {
+        fin >> solution.signups[i];
+        int n;
+        fin >> n;
+        solution.books[i].resize(n);
+
+        forn(j, n) {
+            fin >> solution.books[i][j];
+        } 
     }
 
     return true;
