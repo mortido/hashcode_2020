@@ -43,6 +43,7 @@ struct Solution {
 };
 
 struct Library {
+    int id = 0;
     unordered_set<int> books;
     int signup = 0;
     int throughput = 0;
@@ -142,6 +143,8 @@ void read_input(Inputs &inputs, const string &filename) {
         inputs.libraries[i].books.clear();
         fin >> inputs.libraries[i].signup;
         fin >> inputs.libraries[i].throughput;
+
+        inputs.libraries[i].id = i;
 
         forn(j, b) {
             int id;
