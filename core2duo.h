@@ -5,19 +5,33 @@ inline int get_max_books(const Library &lib, int days_left) {
   return max(0, min(lib.throughput * days_left, (int)lib.books.size()));
 }
 
-inline size_t lib_score(const Library& lib, const vector<int>& sorted_books, const Inputs& input, int days_left, const unordered_set<int>& lib_ids) {
+
+inline double lib_score(const Library& lib, const vector<int>& sorted_books, const Inputs& input, int days_left,
+    const unordered_set<int>& lib_ids, const unordered_set<int>& book_ids, std::vector<int> *out_book_ids = nullptr) {
   if (lib_ids.find(lib.id) != lib_ids.end()) {
-    return 0;
+    return -100000000000;
   }
 
   int max_books = get_max_books(lib, days_left);
+  //cerr << max_books << " " << sorted_books.size() << " " << input.scores.size() << endl;
 
-  size_t score = 0;
-  for (size_t i = 0; i < max_books; i++) {
-    int book_id = sorted_books[i];
-    score += input.scores[book_id];
+  double score = 0;
+  int i = 0;
+  int k = 0;
+  while (i < max_books && k < sorted_books.size()) {
+      int book_id = sorted_books[k];
+      k++;
+      if (book_ids.find(book_id) != book_ids.end()) {
+          continue;
+      }
+      score += input.scores[book_id];
+      i++;
+
+      if (out_book_ids) {
+          out_book_ids->push_back(book_id);
+      }
   }
-  return score;
+  return  score - 2 * lib.signup;
 }
 
 void solve_core2duo(const Inputs &inputs, Solution &solution) {
@@ -27,6 +41,7 @@ void solve_core2duo(const Inputs &inputs, Solution &solution) {
   books.resize(inputs.libraries.size());
 
   unordered_set<int> lib_ids;
+  unordered_set<int> book_ids;
 
   auto sort_pred = [&inputs](int lhs, int rhs) -> bool {
     return inputs.scores[lhs] > inputs.scores[rhs];
@@ -34,8 +49,9 @@ void solve_core2duo(const Inputs &inputs, Solution &solution) {
 
   int days_left = inputs.D;
 
-  auto max = [&days_left, &books, &inputs, &lib_ids](const Library& lhs, const Library& rhs) -> bool {
-    return lib_score(lhs, books[lhs.id], inputs, days_left, lib_ids) < lib_score(rhs, books[lhs.id], inputs, days_left, lib_ids);
+  auto max = [&days_left, &books, &inputs, &lib_ids, &book_ids](const Library& lhs, const Library& rhs) -> bool {
+    return lib_score(lhs, books[lhs.id], inputs, days_left, lib_ids, book_ids) <
+           lib_score(rhs, books[rhs.id], inputs, days_left, lib_ids, book_ids);
   };
 
   for (size_t i = 0; i < inputs.libraries.size(); i++) {
@@ -45,6 +61,8 @@ void solve_core2duo(const Inputs &inputs, Solution &solution) {
     sort(books[i].begin(), books[i].end(), sort_pred);
   }
   cout << "sorted" << endl;
+
+  vector<int> out_books = {};
 
   while (days_left > 0 && lib_ids.size() < inputs.libraries.size()) {
     //cout << "in" << endl;
@@ -56,8 +74,10 @@ void solve_core2duo(const Inputs &inputs, Solution &solution) {
       return;
     }
     //cerr << "lib id size " << lib_ids.size() << endl;
+    out_books.clear();
+    double score = lib_score(*it, books[it->id], inputs, days_left, lib_ids, book_ids, &out_books);
 
-    if (lib_score(*it, books[it->id], inputs, days_left, lib_ids) == 0) {
+    if (score < -10000000000) {
       cerr << "ZERO SCORE" << endl;
       return;
     }
@@ -68,11 +88,16 @@ void solve_core2duo(const Inputs &inputs, Solution &solution) {
     solution.signups.emplace_back(it->id);
 
     int max_books = get_max_books(*it, days_left);
+    max_books = min(max_books, (int)out_books.size());
 
     //cout << max_books << endl;
 
     std::vector<int> _books {};
-    std::copy(books[it->id].begin(), books[it->id].begin() + max_books, std::back_inserter(_books));
+    std::copy(out_books.begin(), out_books.begin() + max_books, std::back_inserter(_books));
+
+    for (int id : out_books) {
+        book_ids.insert(id);
+    }
 
     solution.books.emplace_back(move(_books));
 
