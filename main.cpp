@@ -246,7 +246,7 @@ int main(int argc, char *argv[]) {
     }
 
     cerr << endl << "SOLVING..." << endl;
-    const int max_repeats = 10;
+    const int max_repeats = 1;
     forn(i, max_repeats) {
         auto t0 = Time::now();
         solve_mortido_2(inputs, current);
