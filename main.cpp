@@ -30,9 +30,15 @@ const int NUM_THREADS = 6;
 struct Solution {
     long long score = -1e10;
 
+    int A = 0;
+    vector<int> signups;
+    vector<vector<int>> books;
+
     void reset() {
+        signups.clear();
+        books.clear();
+        A = 0;
         score = 0;
-        // TODO: reset solution if its critical for solve logic.
     }
 };
 
@@ -103,15 +109,15 @@ void read_input(Inputs &inputs, const string &filename) {
     forn(i, inputs.L) {
         size_t b;
         fin >> b;
-	inputs.libraries[i].books.clear();
-	fin >> inputs.libraries[i].signup;
-	fin >> inputs.libraries[i].throughput;
+        inputs.libraries[i].books.clear();
+        fin >> inputs.libraries[i].signup;
+        fin >> inputs.libraries[i].throughput;
 
-	forn(j, b) {
-	    int id;
-	    fin >> id;
-	    inputs.libraries[i].books.insert(id);
-	}
+        forn(j, b) {
+            int id;
+            fin >> id;
+            inputs.libraries[i].books.insert(id);
+        }
     }
 
     fin.close();
