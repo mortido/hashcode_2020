@@ -36,16 +36,17 @@ struct Solution {
     }
 };
 
-struct Item {
-    int param1 = 0;
-    int param2 = 0;
+struct Library {
+    unordered_set<int> books;
+    int signup = 0;
+    int throughput = 0;
 };
 
 struct Inputs {
-    int N = 0;
-    std::vector<Item> items;
+    size_t B = 0, L = 0, D = 0;
 
-    // TODO: inputs
+    vector<int> scores;
+    vector<Library> libraries;
 };
 
 /******************** EVAL/SOLVE ********************/
@@ -63,7 +64,7 @@ void solve(const Inputs &inputs, Solution &solution) {
     size_t max_score_element = -1;
 
 #   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
-    forn(i, inputs.N) {
+    forn(i, inputs.L) {
         double score = i;
         if (score > max_score) {
 #           pragma omp critical(max_element_set)
@@ -89,10 +90,30 @@ void read_input(Inputs &inputs, const string &filename) {
         exit(1);
     }
 
+    fin >> inputs.B;
+    fin >> inputs.L;
+    fin >> inputs.D;
 
-    // TODO: read input from file.
-    fin >> inputs.N;
-    // TODO: print statistics to cerr
+    inputs.scores.resize(inputs.B);
+    forn(i, inputs.B) {
+        fin >> inputs.scores[i];
+    }
+
+    inputs.libraries.resize(inputs.L);
+    forn(i, inputs.L) {
+        size_t b;
+        fin >> b;
+	inputs.libraries[i].books.clear();
+	fin >> inputs.libraries[i].signup;
+	fin >> inputs.libraries[i].throughput;
+
+	forn(j, b) {
+	    int id;
+	    fin >> id;
+	    inputs.libraries[i].books.insert(id);
+	}
+    }
+
     fin.close();
 }
 
