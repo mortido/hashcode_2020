@@ -60,6 +60,7 @@ struct Inputs {
 /******************** EVAL/SOLVE ********************/
 
 #include "core2duo.h"
+#include "kuddai.h"
 
 void eval_solution(Solution &sol, const Inputs &inputs) {
     sol.score = static_cast<long long>(rand());
