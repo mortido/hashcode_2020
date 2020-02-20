@@ -219,7 +219,7 @@ typedef chrono::duration<float> sec;
 #include "mortido.h"
 
 int main(int argc, char *argv[]) {
-    srand(time(nullptr));
+    srand(time(nullptr) ^ getpid());
     if (argc == 1) {
         cerr << "Please provide file name to solve" << endl;
         return 1;
