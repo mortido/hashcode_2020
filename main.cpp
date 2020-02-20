@@ -17,6 +17,7 @@
 #include <sstream>
 #include <memory.h>
 #include <chrono>
+#include <unistd.h>
 
 using namespace std;
 
