@@ -1,3 +1,11 @@
 main
 reduce
 data.*
+solution.tar
+.out
+CMakeCache.txt
+CMakeFiles/
+Makefile
+a.out
+gmon.out
+cmake_install.cmake
