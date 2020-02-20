@@ -253,7 +253,7 @@ int main(int argc, char *argv[]) {
     }
 
     cerr << endl << "SOLVING..." << endl;
-    const int max_repeats = 1;
+    const int max_repeats = 1000;
     forn(i, max_repeats) {
         auto t0 = Time::now();
         solve_core2duo(inputs, current);
