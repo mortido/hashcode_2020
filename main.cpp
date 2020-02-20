@@ -22,7 +22,7 @@ using namespace std;
 
 const int NUM_THREADS = 6;
 
-#define forn(i, n) for (int i = 0; i < (int)(n); i++)
+#define forn(i, n) for (int i = 0; i < static_cast<int>(n); i++)
 
 /******************** DATA TYPES ********************/
 
@@ -36,8 +36,15 @@ struct Solution {
     }
 };
 
+struct Item {
+    int param1 = 0;
+    int param2 = 0;
+};
+
 struct Inputs {
-    size_t N = 0;
+    int N = 0;
+    std::vector<Item> items;
+
     // TODO: inputs
 };
 
