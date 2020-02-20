@@ -246,10 +246,11 @@ int main(int argc, char *argv[]) {
     }
 
     cerr << endl << "SOLVING..." << endl;
-    const int max_repeats = 10;
+    const int max_repeats = 1;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve_mortido(inputs, current);
+        solve_core2duo(inputs, current);
+        eval_solution(current, inputs);
         auto t1 = Time::now();
         long long old_score = best.score;
         if (current.score > best.score) {
