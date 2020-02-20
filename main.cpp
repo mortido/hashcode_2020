@@ -59,6 +59,8 @@ struct Inputs {
 
 /******************** EVAL/SOLVE ********************/
 
+#include "core2duo.h"
+
 void eval_solution(Solution &sol, const Inputs &inputs) {
     sol.score = static_cast<long long>(rand());
     // TODO: calc solution score here.
