@@ -5,11 +5,12 @@ inline int get_max_books(const Library &lib, int days_left) {
   return max(0, min(lib.throughput * days_left, (int)lib.books.size()));
 }
 
+constexpr double min_score = -1e9;
 
 inline double lib_score(const Library& lib, const vector<int>& sorted_books, const Inputs& input, int days_left,
     const unordered_set<int>& lib_ids, const unordered_set<int>& book_ids, std::vector<int> *out_book_ids = nullptr) {
   if (lib_ids.find(lib.id) != lib_ids.end()) {
-    return -100000000000;
+    return min_score;
   }
 
   int max_books = get_max_books(lib, days_left);
@@ -31,7 +32,7 @@ inline double lib_score(const Library& lib, const vector<int>& sorted_books, con
           out_book_ids->push_back(book_id);
       }
   }
-  return  score - 2 * lib.signup;
+  return score / lib.signup;
 }
 
 void solve_core2duo(const Inputs &inputs, Solution &solution) {
@@ -77,7 +78,7 @@ void solve_core2duo(const Inputs &inputs, Solution &solution) {
     out_books.clear();
     double score = lib_score(*it, books[it->id], inputs, days_left, lib_ids, book_ids, &out_books);
 
-    if (score < -10000000000) {
+    if (score < -1e8) {
       cerr << "ZERO SCORE" << endl;
       return;
     }
