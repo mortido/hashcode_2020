@@ -74,6 +74,9 @@ void eval_solution(Solution &sol, const Inputs &inputs) {
     const auto& lib = inputs.libraries[id];
     total_signup += lib.signup;
     int days_left = static_cast<int>(inputs.D) - total_signup;
+    if (days_left <= 0) {
+        break;
+    }
     size_t books_to_deliver = days_left * lib.throughput;
 
     auto& books = sol.books[i];
@@ -84,6 +87,10 @@ void eval_solution(Solution &sol, const Inputs &inputs) {
       int book_id = books[j];
       if (scanned.count(book_id) > 0) {
         continue;
+      }
+      if (lib.books.find(book_id) == lib.books.end()) {
+          cerr << "bad answer" << endl;
+          continue;
       }
 
       scanned.insert(book_id);
