@@ -60,9 +60,6 @@ struct Inputs {
 
 /******************** EVAL/SOLVE ********************/
 
-#include "core2duo.h"
-#include "kuddai.h"
-
 void eval_solution(Solution &sol, const Inputs &inputs) {
   sol.score = 0ll;
 
@@ -159,16 +156,32 @@ void read_input(Inputs &inputs, const string &filename) {
 void save_solution(const Solution &sol, const string &filename) {
     ofstream fout(filename);
 
-    fout << sol.signups.size() << endl;
+    int zeroes = 0;
     forn(i, sol.signups.size()) {
-        fout << sol.signups[i];
+        if (sol.books[i].size() == 0) {
+            zeroes++;
+        }
+    }
+
+    fout << sol.signups.size() - zeroes << endl;
+    forn(i, sol.signups.size()) {
+        if (sol.books[i].size() == 0) {
+            continue;
+        }
+
+        fout << sol.signups[i] << " ";
         fout << sol.books[i].size();
         fout << endl;
 
         forn(j, sol.books[i].size()) {
+            if (j) {
+                fout << " ";
+            }
             fout << sol.books[i][j];
         }
-        fout << endl;
+        if (sol.books[i].size() > 0) {
+            fout << endl;
+        }
     }
 
     fout.close();
@@ -211,6 +224,10 @@ string replace_ext(string s, const string &newExt) {
 typedef std::chrono::high_resolution_clock Time;
 typedef chrono::duration<float> sec;
 
+#include "core2duo.h"
+#include "kuddai.h"
+#include "mortido.h"
+
 int main(int argc, char *argv[]) {
     srand(time(nullptr));
     if (argc == 1) {
@@ -241,7 +258,7 @@ int main(int argc, char *argv[]) {
     const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve(inputs, current);
+        solve_mortido(inputs, current);
         auto t1 = Time::now();
         long long old_score = best.score;
         if (current.score > best.score) {
