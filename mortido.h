@@ -3,14 +3,16 @@
 #include <iostream>
 #include <random>
 
-void solve_mortido(const Inputs& inputs, Solution& solution) {
+void solve_mortido(const Inputs &inputs, Solution &solution) {
+    static int id = 0;
+    id++;
     solution.reset();
 
     Inputs data = inputs;
 
-    vector<size_t> indices(data.libraries.size());
+    vector <size_t> indices(data.libraries.size());
     iota(indices.begin(), indices.end(), 0);
-    auto rnd = std::default_random_engine(time(nullptr));
+    std::mt19937 rnd(time(0) ^ id);
     shuffle(indices.begin(), indices.end(), rnd);
 
     int day = 0;
@@ -32,10 +34,15 @@ void solve_mortido(const Inputs& inputs, Solution& solution) {
             if (lib.ready_day <= day) {
                 int best_score = 0;
                 int next_book = -1;
-                for (int book_id:lib.books) {
+#               pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(data, lib, best_score, next_book) if(NUM_THREADS>1)
+                for(size_t i=0;i<lib.books.size();i++){
+                    int book_id = lib.books_v[i];
                     if (data.scores[book_id] > best_score) {
-                        best_score = data.scores[book_id];
-                        next_book = book_id;
+#                       pragma omp critical(max_element_set)
+                        if (data.scores[book_id] > best_score) {
+                            best_score = data.scores[book_id];
+                            next_book = book_id;
+                        }
                     }
                 }
 

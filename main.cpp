@@ -17,6 +17,7 @@
 #include <sstream>
 #include <memory.h>
 #include <chrono>
+#include <unistd.h>
 
 using namespace std;
 
@@ -45,6 +46,7 @@ struct Solution {
 struct Library {
     int id = 0;
     unordered_set<int> books;
+    vector<int> books_v;
     int signup = 0;
     int throughput = 0;
 
@@ -94,20 +96,7 @@ void solve(const Inputs &inputs, Solution &solution) {
     solution.reset();
 
     /** EXAMPLE: find next element with max score for greedy algorithm **/
-    double max_score = 0.0;
-    size_t max_score_element = -1;
 
-#   pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(inputs, max_score, max_score_element) if(NUM_THREADS>1)
-    forn(i, inputs.L) {
-        double score = i;
-        if (score > max_score) {
-#           pragma omp critical(max_element_set)
-            if (score > max_score) {
-                max_score = score;
-                max_score_element = i;
-            }
-        }
-    }
 
     // TODO: implement solving.
     // TODO: implement optimization after solving?
@@ -138,6 +127,7 @@ void read_input(Inputs &inputs, const string &filename) {
         size_t b;
         fin >> b;
         inputs.libraries[i].books.clear();
+        inputs.libraries[i].books_v.clear();
         fin >> inputs.libraries[i].signup;
         fin >> inputs.libraries[i].throughput;
 
@@ -147,6 +137,7 @@ void read_input(Inputs &inputs, const string &filename) {
             int id;
             fin >> id;
             inputs.libraries[i].books.insert(id);
+            inputs.libraries[i].books_v.push_back(id);
         }
     }
 
@@ -229,7 +220,7 @@ typedef chrono::duration<float> sec;
 #include "mortido.h"
 
 int main(int argc, char *argv[]) {
-    srand(time(nullptr));
+    srand(time(nullptr) ^ getpid());
     if (argc == 1) {
         cerr << "Please provide file name to solve" << endl;
         return 1;

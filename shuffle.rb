@@ -1,5 +1,5 @@
 require 'set'
-data = File.read("data/a_example.txt").split.map(&:to_i)
+data = File.read(ARGV[0]).split.map(&:to_i)
 b, l, max_days, *data = data
 scores, *data = data[0...b], *data[b..-1]
 libs = []
@@ -39,6 +39,8 @@ sol.libs.each do |l|
     break if d >= max_days
   end
 end
+
+libs.reject!{|l| l.queue.empty?}
 
 puts libs.size
 sol.libs.each do |l|
