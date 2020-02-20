@@ -75,7 +75,7 @@ void solve_mortido_2(const Inputs &inputs, Solution &solution) {
     }
 
     for (size_t bi = 0; bi < data.B; bi++) {
-        book_score[bi] = data.scores[bi];// / static_cast<double>( book_counter[bi]);
+        book_score[bi] = data.scores[bi] * data.scores[bi] / static_cast<double>( book_counter[bi]);
     }
 
     vector<double> lib_score(data.L);
@@ -146,13 +146,13 @@ void solve_mortido_2(const Inputs &inputs, Solution &solution) {
                     int book_id = lib.books_v[i];
 //                    if (data.scores[book_id] > best_score) {
 //#                       pragma omp critical(max_element_set)
-                    if (data.scores[book_id] > best_score) {
+                    if (book_score[book_id] > best_score) {
                         best_score = book_score[book_id];
                         next_book = book_id;
                     }
                 }
 
-                if (next_book != -1) {
+                if (next_book >= 0) {
                     solution.books[lib_index].push_back(next_book);
                     book_score[next_book] = -100;
                 }
