@@ -211,6 +211,8 @@ string replace_ext(string s, const string &newExt) {
 typedef std::chrono::high_resolution_clock Time;
 typedef chrono::duration<float> sec;
 
+#include "mortido.h"
+
 int main(int argc, char *argv[]) {
     srand(time(nullptr));
     if (argc == 1) {
@@ -241,7 +243,7 @@ int main(int argc, char *argv[]) {
     const int max_repeats = 10;
     forn(i, max_repeats) {
         auto t0 = Time::now();
-        solve(inputs, current);
+        solve_mortido(inputs, current);
         auto t1 = Time::now();
         long long old_score = best.score;
         if (current.score > best.score) {
