@@ -59,9 +59,6 @@ struct Inputs {
 
 /******************** EVAL/SOLVE ********************/
 
-#include "core2duo.h"
-#include "kuddai.h"
-
 void eval_solution(Solution &sol, const Inputs &inputs) {
   sol.score = 0ll;
 
@@ -211,6 +208,8 @@ string replace_ext(string s, const string &newExt) {
 typedef std::chrono::high_resolution_clock Time;
 typedef chrono::duration<float> sec;
 
+#include "core2duo.h"
+#include "kuddai.h"
 #include "mortido.h"
 
 int main(int argc, char *argv[]) {
