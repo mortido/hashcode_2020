@@ -153,8 +153,19 @@ void read_input(Inputs &inputs, const string &filename) {
 void save_solution(const Solution &sol, const string &filename) {
     ofstream fout(filename);
 
-    fout << sol.signups.size() << endl;
+    int zeroes = 0;
     forn(i, sol.signups.size()) {
+        if (sol.books[i].size() == 0) {
+            zeroes++;
+        }
+    }
+
+    fout << sol.signups.size() - zeroes << endl;
+    forn(i, sol.signups.size()) {
+        if (sol.books[i].size() == 0) {
+            continue;
+        }
+
         fout << sol.signups[i] << " ";
         fout << sol.books[i].size();
         fout << endl;
@@ -165,7 +176,9 @@ void save_solution(const Solution &sol, const string &filename) {
             }
             fout << sol.books[i][j];
         }
-        fout << endl;
+        if (sol.books[i].size() > 0) {
+            fout << endl;
+        }
     }
 
     fout.close();
