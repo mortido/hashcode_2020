@@ -197,7 +197,7 @@ typedef std::chrono::high_resolution_clock Time;
 typedef chrono::duration<float> sec;
 
 int main(int argc, char *argv[]) {
-    srand(time(nullptr));
+    srand(time(nullptr) ^ getpid());
     if (argc < 3) {
         cerr << argv[0] << " <input> <sol1> [... <solN>]" << endl;
         return 1;
