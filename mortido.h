@@ -65,27 +65,38 @@ void solve_mortido_2(const Inputs &inputs, Solution &solution) {
     Inputs data = inputs;
     vector<double> book_score(data.B);
     vector<int> book_counter(data.B, 0);
-
-# pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(data, book_counter) if(NUM_THREADS>1)
-    for (size_t li = 0; li < data.L; li++) {
-        auto &lib = data.libraries[li];
-        for (int book:lib.books_v) {
-            book_counter[book]++;
-        }
-    }
-
+//# pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(data, book_counter) if(NUM_THREADS>1)
+//    for (size_t li = 0; li < data.L; li++) {
+//        auto &lib = data.libraries[li];
+//        for (int book:lib.books_v) {
+//            book_counter[book]++;
+//        }
+//    }
+//
     for (size_t bi = 0; bi < data.B; bi++) {
-        book_score[bi] = data.scores[bi] * data.scores[bi] / static_cast<double>( book_counter[bi]);
+        book_score[bi] = data.scores[bi] ;// static_cast<double>( book_counter[bi]);
     }
 
-    vector<double> lib_score(data.L);
-# pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(data, lib_score, book_score) if(NUM_THREADS>1)
+    vector<double> lib_score(data.L, 0.0);
+    vector<bool> bb(data.B, true);
+# pragma omp parallel for num_threads(NUM_THREADS) default(none) shared(data,bb, book_counter, lib_score, book_score) if(NUM_THREADS>1)
     for (size_t li = 0; li < data.L; li++) {
         auto &lib = data.libraries[li];
+        std::sort(lib.books_v.begin(), lib.books_v.end(), [&book_score](const int a, const int b) {
+            return book_score[a] > book_score[b];
+        });
         double score = 0;
-        for (int book:lib.books_v) {
-            score += book_score[book];
+        for (int j = 0; j < lib.books_v.size() && j < data.D - lib.signup; j++) { //
+//            if(bb[lib.books_v[j]]) {
+//                score += book_score[lib.books_v[j]];
+//                bb[lib.books_v[j]]=false;
+//            }
+
+            book_counter[lib.books_v[j]]++;
+            score += book_score[lib.books_v[j]] / static_cast<double>(book_counter[lib.books_v[j]]);
         }
+
+
         lib_score[li] = score / static_cast<double>(lib.signup);
     }
 
@@ -156,7 +167,7 @@ void solve_mortido_2(const Inputs &inputs, Solution &solution) {
                     solution.books[lib_index].push_back(next_book);
                     book_score[next_book] = -100;
                 }
-            }else{
+            } else {
                 break;
             }
         }
