@@ -46,6 +46,8 @@ struct Library {
     unordered_set<int> books;
     int signup = 0;
     int throughput = 0;
+
+    int ready_day = -1;
 };
 
 struct Inputs {
