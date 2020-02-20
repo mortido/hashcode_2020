@@ -63,8 +63,33 @@ struct Inputs {
 #include "kuddai.h"
 
 void eval_solution(Solution &sol, const Inputs &inputs) {
-    sol.score = static_cast<long long>(rand());
-    // TODO: calc solution score here.
+  sol.score = 0ll;
+
+  size_t total_signup = 0;
+
+  unordered_set<int> scanned {};
+
+  for (size_t i = 0; i < sol.signups.size(); ++i) {
+    int id = sol.signups[i];
+    const auto& lib = inputs.libraries[id];
+    total_signup += lib.signup;
+    int days_left = static_cast<int>(inputs.D) - total_signup;
+    size_t books_to_deliver = days_left * lib.throughput;
+
+    auto& books = sol.books[i];
+
+    int min_books = std::min(books_to_deliver, books.size());
+
+    for (int j = 0; j < min_books; ++j) {
+      int book_id = books[j];
+      if (scanned.count(book_id) > 0) {
+        continue;
+      }
+
+      scanned.insert(book_id);
+      sol.score += inputs.scores[book_id];
+    }
+  }
 }
 
 void solve(const Inputs &inputs, Solution &solution) {
