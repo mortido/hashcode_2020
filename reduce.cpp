@@ -206,9 +206,7 @@ int main(int argc, char *argv[]) {
     string ans_name = replace_ext(input_name, "out");
 
     Inputs inputs;
-    cerr << "INPUTS... ";
     read_input(inputs, input_name);
-    cerr << "OK" << endl;
 
     Solution current;
     Solution best;
@@ -223,6 +221,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    cout << best.score;
     save_solution(best, ans_name);
     return 0;
 }
